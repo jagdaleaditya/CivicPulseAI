@@ -1,5 +1,8 @@
 const db = require("../config/db");
 
+// ==========================================
+// Admin Dashboard
+// ==========================================
 const getAdminDashboard = async (req, res) => {
   try {
     // Total complaints
@@ -33,12 +36,13 @@ const getAdminDashboard = async (req, res) => {
         complaints.created_at,
         users.name AS citizen
       FROM complaints
-      JOIN users ON complaints.user_id = users.id
+      JOIN users
+      ON complaints.user_id = users.id
       ORDER BY complaints.created_at DESC
       LIMIT 10
     `);
 
-    res.json({
+    res.status(200).json({
       success: true,
       stats: {
         total: total[0].total,
@@ -59,6 +63,169 @@ const getAdminDashboard = async (req, res) => {
   }
 };
 
+// ==========================================
+// Get All Complaints
+// ==========================================
+const getAllComplaints = async (req, res) => {
+  try {
+    const {
+      search = "",
+      status = "",
+      category = "",
+      priority = "",
+      department = "",
+    } = req.query;
+
+    let query = `
+      SELECT
+        complaints.id,
+        complaints.title,
+        complaints.description,
+        complaints.category,
+        complaints.priority,
+        complaints.department,
+        complaints.summary,
+        complaints.location,
+        complaints.image,
+        complaints.status,
+        complaints.created_at,
+        users.name AS citizen,
+        users.email
+      FROM complaints
+      JOIN users
+      ON complaints.user_id = users.id
+      WHERE 1=1
+    `;
+
+    const values = [];
+
+    if (search) {
+      query += `
+        AND (
+          complaints.title LIKE ?
+          OR complaints.description LIKE ?
+          OR users.name LIKE ?
+        )
+      `;
+
+      values.push(
+        `%${search}%`,
+        `%${search}%`,
+        `%${search}%`
+      );
+    }
+
+    if (status) {
+      query += " AND complaints.status = ?";
+      values.push(status);
+    }
+
+    if (category) {
+      query += " AND complaints.category = ?";
+      values.push(category);
+    }
+
+    if (priority) {
+      query += " AND complaints.priority = ?";
+      values.push(priority);
+    }
+
+    if (department) {
+      query += " AND complaints.department = ?";
+      values.push(department);
+    }
+
+    query += " ORDER BY complaints.created_at DESC";
+
+    const [complaints] = await db.query(query, values);
+
+    res.status(200).json({
+      success: true,
+      count: complaints.length,
+      complaints,
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+};
+const updateComplaintStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!status) {
+      return res.status(400).json({
+        success: false,
+        message: "Status is required",
+      });
+    }
+
+    const [result] = await db.query(
+      "UPDATE complaints SET status = ? WHERE id = ?",
+      [status, id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Complaint not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Complaint status updated successfully",
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+};
+const deleteComplaint = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [result] = await db.query(
+      "DELETE FROM complaints WHERE id = ?",
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Complaint not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Complaint deleted successfully",
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+};
+
 module.exports = {
   getAdminDashboard,
+  getAllComplaints,
+  updateComplaintStatus,
+  deleteComplaint,
 };

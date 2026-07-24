@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import AdminNavbar from "../components/AdminNavbar";
 import AdminSidebar from "../components/AdminSidebar";
 import adminApi from "../services/adminApi";
+import {
+  LayoutDashboard,
+  FileWarning,
+  CheckCircle2,
+  Users,
+  Inbox,
+} from "lucide-react";
 
 function AdminDashboard() {
   const [dashboard, setDashboard] = useState(null);
@@ -22,98 +29,221 @@ function AdminDashboard() {
     }
   };
 
-  if (loading) {
-    return <h2>Loading Dashboard...</h2>;
-  }
+  const statusBadge = (status) => {
+    const styles = {
+      Pending: "bg-yellow-50 text-yellow-700 ring-yellow-600/20",
+      "In Progress": "bg-blue-50 text-blue-700 ring-blue-600/20",
+      Resolved: "bg-green-50 text-green-700 ring-green-600/20",
+      Rejected: "bg-red-50 text-red-700 ring-red-600/20",
+    };
+    return (
+      <span
+        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${
+          styles[status] || "bg-gray-50 text-gray-700 ring-gray-600/20"
+        }`}
+      >
+        {status}
+      </span>
+    );
+  };
 
   return (
-    <div style={{ display: "flex" }}>
+    <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
 
-      <div style={{ flex: 1 }}>
+      <div className="flex-1">
         <AdminNavbar />
 
-        <div style={{ padding: "30px" }}>
-          <h1>Admin Dashboard</h1>
-
-          <hr />
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4,1fr)",
-              gap: "20px",
-              marginTop: "30px",
-            }}
-          >
-            <div style={cardStyle}>
-              <h3>Total Complaints</h3>
-              <h2>{dashboard?.totalComplaints ?? 0}</h2>
-            </div>
-
-            <div style={cardStyle}>
-              <h3>Pending</h3>
-              <h2>{dashboard?.pendingComplaints ?? 0}</h2>
-            </div>
-
-            <div style={cardStyle}>
-              <h3>Resolved</h3>
-              <h2>{dashboard?.resolvedComplaints ?? 0}</h2>
-            </div>
-
-            <div style={cardStyle}>
-              <h3>Total Users</h3>
-              <h2>{dashboard?.totalUsers ?? 0}</h2>
-            </div>
+        <div className="mx-auto max-w-7xl px-6 py-8 sm:px-8">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+              Admin Dashboard
+            </h1>
+            <p className="mt-1.5 text-sm text-gray-500">
+              Welcome back! Here's an overview of your civic complaint system.
+            </p>
           </div>
 
-          <div style={{ marginTop: "50px" }}>
-            <h2>Recent Complaints</h2>
+          {loading ? (
+            <>
+              {/* Loading skeleton — stat cards */}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="animate-pulse rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
+                  >
+                    <div className="h-9 w-9 rounded-lg bg-gray-200" />
+                    <div className="mt-5 h-7 w-16 rounded bg-gray-200" />
+                    <div className="mt-2 h-3 w-24 rounded bg-gray-200" />
+                  </div>
+                ))}
+              </div>
 
-            <table
-              border="1"
-              cellPadding="10"
-              width="100%"
-              style={{ borderCollapse: "collapse" }}
-            >
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Title</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
+              {/* Loading skeleton — table */}
+              <div className="mt-10 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <div className="border-b border-gray-200 px-6 py-4">
+                  <div className="h-5 w-40 animate-pulse rounded bg-gray-200" />
+                </div>
+                <div className="divide-y divide-gray-100">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-4 px-6 py-4">
+                      <div className="h-4 w-10 animate-pulse rounded bg-gray-200" />
+                      <div className="h-4 w-48 animate-pulse rounded bg-gray-200" />
+                      <div className="h-4 w-20 animate-pulse rounded bg-gray-200" />
+                      <div className="h-4 w-24 animate-pulse rounded bg-gray-200" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Stat cards */}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                  icon={LayoutDashboard}
+                  label="Total Complaints"
+                  value={dashboard?.totalComplaints ?? 0}
+                  accent="blue"
+                />
+                <StatCard
+                  icon={FileWarning}
+                  label="Pending Complaints"
+                  value={dashboard?.pendingComplaints ?? 0}
+                  accent="yellow"
+                />
+                <StatCard
+                  icon={CheckCircle2}
+                  label="Resolved Complaints"
+                  value={dashboard?.resolvedComplaints ?? 0}
+                  accent="green"
+                />
+                <StatCard
+                  icon={Users}
+                  label="Total Users"
+                  value={dashboard?.totalUsers ?? 0}
+                  accent="purple"
+                />
+              </div>
 
-              <tbody>
+              {/* Recent complaints */}
+              <div className="mt-10 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <div className="border-b border-gray-200 px-6 py-4">
+                  <h2 className="text-base font-semibold text-gray-900">
+                    Recent Complaints
+                  </h2>
+                </div>
+
                 {dashboard?.recentComplaints?.length > 0 ? (
-                  dashboard.recentComplaints.map((complaint) => (
-                    <tr key={complaint.id}>
-                      <td>{complaint.id}</td>
-                      <td>{complaint.title}</td>
-                      <td>{complaint.status}</td>
-                      <td>{complaint.created_at}</td>
-                    </tr>
-                  ))
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] text-left text-sm">
+                      <thead className="sticky top-0 bg-gray-50">
+                        <tr>
+                          <th className="px-6 py-3 text-xs font-medium uppercase tracking-wide text-gray-500">
+                            ID
+                          </th>
+                          <th className="px-6 py-3 text-xs font-medium uppercase tracking-wide text-gray-500">
+                            Title
+                          </th>
+                          <th className="px-6 py-3 text-xs font-medium uppercase tracking-wide text-gray-500">
+                            Status
+                          </th>
+                          <th className="px-6 py-3 text-xs font-medium uppercase tracking-wide text-gray-500">
+                            Date
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {dashboard.recentComplaints.map((complaint, idx) => (
+                          <tr
+                            key={complaint.id}
+                            className={`transition-colors hover:bg-gray-50 ${
+                              idx % 2 === 1 ? "bg-gray-50/40" : "bg-white"
+                            }`}
+                          >
+                            <td className="px-6 py-4 font-medium text-gray-500">
+                              #{complaint.id}
+                            </td>
+                            <td className="px-6 py-4 font-medium text-gray-900">
+                              {complaint.title}
+                            </td>
+                            <td className="px-6 py-4">
+                              {statusBadge(complaint.status)}
+                            </td>
+                            <td className="px-6 py-4 text-gray-500">
+                              {new Date(complaint.created_at).toLocaleDateString(
+                                undefined,
+                                { year: "numeric", month: "short", day: "numeric" }
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 ) : (
-                  <tr>
-                    <td colSpan="4">No Complaints Found</td>
-                  </tr>
+                  <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+                      <Inbox className="h-6 w-6 text-gray-400" />
+                    </div>
+                    <p className="mt-4 text-sm font-medium text-gray-900">
+                      No complaints found
+                    </p>
+                    <p className="mt-1 text-sm text-gray-500">
+                      New complaints will show up here as they come in.
+                    </p>
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-const cardStyle = {
-  padding: "20px",
-  border: "1px solid #ddd",
-  borderRadius: "8px",
-  textAlign: "center",
+const accentStyles = {
+  blue: { icon: "text-blue-600", bg: "bg-blue-50", top: "before:bg-blue-500" },
+  yellow: {
+    icon: "text-yellow-600",
+    bg: "bg-yellow-50",
+    top: "before:bg-yellow-500",
+  },
+  green: {
+    icon: "text-green-600",
+    bg: "bg-green-50",
+    top: "before:bg-green-500",
+  },
+  purple: {
+    icon: "text-purple-600",
+    bg: "bg-purple-50",
+    top: "before:bg-purple-500",
+  },
 };
+
+function StatCard({ icon: Icon, label, value, accent }) {
+  const styles = accentStyles[accent];
+
+  return (
+    <div
+      className={`relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 shadow-sm
+        transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md
+        before:absolute before:inset-x-0 before:top-0 before:h-1 ${styles.top}`}
+    >
+      <div
+        className={`flex h-10 w-10 items-center justify-center rounded-xl ${styles.bg}`}
+      >
+        <Icon className={`h-5 w-5 ${styles.icon}`} />
+      </div>
+      <p className="mt-5 text-3xl font-semibold tracking-tight text-gray-900">
+        {value}
+      </p>
+      <p className="mt-1 text-sm text-gray-500">{label}</p>
+    </div>
+  );
+}
 
 export default AdminDashboard;

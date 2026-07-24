@@ -4,6 +4,7 @@ const path = require("path");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 require("dotenv").config();
+console.log("Gemini Key:", process.env.GEMINI_API_KEY);
 
 // Database Connection
 require("./config/db");
@@ -11,6 +12,7 @@ require("./config/db");
 // Routes
 const authRoutes = require("./routes/authRoutes");
 const complaintRoutes = require("./routes/complaintRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 const app = express();
 
@@ -31,6 +33,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/complaints", complaintRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/ai", aiRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

@@ -1,6 +1,9 @@
 const db = require("../config/db");
 const fs = require("fs");
 const path = require("path");
+const { askGroq } = require("../services/groqService");
+const { analyzeComplaint } = require("../services/aiAnalysisService");
+const { checkDuplicateComplaint } = require("../services/duplicateComplaintService");
 
 /**
  * NOTE ON SCHEMA ASSUMPTIONS
@@ -40,23 +43,17 @@ const ALLOWED_CATEGORIES = [
  */
 const createComplaint = async (req, res) => {
   try {
-    const { title, description, category, location } = req.body;
+    const { title, description, location } = req.body;
     const userId = req.user.id;
 
     // 1. Validate required fields
-    if (!title || !description || !category || !location) {
-      return res.status(400).json({
-        success: false,
-        message: "Title, description, category, and location are all required.",
-      });
-    }
+    if (!title || !description || !location) {
+  return res.status(400).json({
+    success: false,
+    message: "Title, description and location are required.",
+  });
+}
 
-    if (!ALLOWED_CATEGORIES.includes(category)) {
-      return res.status(400).json({
-        success: false,
-        message: `Category must be one of: ${ALLOWED_CATEGORIES.join(", ")}.`,
-      });
-    }
 
     if (description.trim().length < 10) {
       return res.status(400).json({
@@ -65,22 +62,55 @@ const createComplaint = async (req, res) => {
       });
     }
 
-    // 2. Image is optional — Multer puts it on req.file if present
-    const imagePath = req.file ? req.file.filename : null;
+ // Ask AI to categorize the complaint
+
+const aiData = await analyzeComplaint(description);
+
+const category = aiData.category;
+const priority = aiData.priority;
+const duplicateResult = await checkDuplicateComplaint(
+  description,
+  category
+);
+const department = aiData.department;
+const summary = aiData.summary;
+
+if (duplicateResult.duplicate) {
+  return res.status(409).json({
+    success: false,
+    duplicate: true,
+    message: "A similar complaint already exists.",
+    complaint: duplicateResult.complaint,
+  });
+}
+
+// Image is optional
+const imagePath = req.file ? req.file.filename : null;
 
     // 3. Insert into MySQL
-    const [result] = await db.query(
-      `INSERT INTO complaints
-        (user_id, title, description, category, location, image, status, priority)
-       VALUES (?, ?, ?, ?, ?, ?, 'Pending', 'Medium')`,
-      [userId, title, description, category, location, imagePath]
-    );
+const [result] = await db.query(
+  `INSERT INTO complaints
+  (user_id, title, description, category, location, image, status, priority, summary,department)
+  VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?, ? ,?)`,
+  [
+    userId,
+    title,
+    description,
+    category,
+    location,
+    imagePath,
+    priority,
+    summary,
+    department,
+  ]
+);
 
-    return res.status(201).json({
-      success: true,
-      message: "Complaint submitted successfully.",
-      complaintId: result.insertId,
-    });
+   return res.status(201).json({
+  success: true,
+  message: "Complaint submitted successfully.",
+  complaintId: result.insertId,
+  aiAnalysis: aiData,
+});
   } catch (error) {
     console.error("Create Complaint Error:", error.message);
     return res.status(500).json({
