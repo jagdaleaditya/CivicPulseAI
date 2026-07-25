@@ -16,6 +16,7 @@ router.put(
   adminProtect,
   updateComplaintStatus
 );
+
 router.delete(
   "/complaints/:id",
   adminProtect,

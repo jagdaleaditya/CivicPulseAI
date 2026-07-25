@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import LocationPicker from "../components/LocationPicker";
 import api from "../api/api";
 import {
   Upload,
@@ -90,11 +91,18 @@ function CreateComplaint() {
       }));
     }
   };
-
+const handleLocationSelect = (address) => {
+  setFormData((prev) => ({
+    ...prev,
+    location: address,
+  }));
+};
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
+
+
 
     const token = localStorage.getItem("token");
 
@@ -349,6 +357,9 @@ navigate("/my-complaints");
                       placeholder="e.g. Near City Park, Main Street"
                       className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-white placeholder:text-slate-500 shadow-inner transition-all focus:border-cyan-400/60 focus:outline-none focus:ring-4 focus:ring-cyan-400/10 disabled:cursor-not-allowed disabled:opacity-50"
                     />
+                    <div className="mt-5">
+  <LocationPicker setLocation={handleLocationSelect} />
+</div>
                   </div>
 
                   {/* Image upload — drag & drop */}

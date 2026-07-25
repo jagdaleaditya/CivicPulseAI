@@ -48,5 +48,5 @@ const authorizeRoles = (...allowedRoles) => {
     next();
   };
 };
-
+  
 module.exports = { protect, authorizeRoles };

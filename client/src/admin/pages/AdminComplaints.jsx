@@ -202,7 +202,20 @@ function AdminComplaints() {
           <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
             {filteredComplaints.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1100px] text-left text-sm">
+                <table className="w-full min-w-[1240px] table-fixed text-left text-sm">
+                  <colgroup>
+                    <col className="w-[60px]" />
+                    <col className="w-[140px]" />
+                    <col className="w-[190px]" />
+                    <col className="w-[220px]" />
+                    <col className="w-[120px]" />
+                    <col className="w-[100px]" />
+                    <col className="w-[160px]" />
+                    <col className="w-[110px]" />
+                    <col className="w-[160px]" />
+                    <col className="w-[110px]" />
+                    <col className="w-[160px]" />
+                  </colgroup>
                   <thead className="sticky top-0 bg-gray-50">
                     <tr>
                       <th className="px-5 py-3 text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -249,46 +262,48 @@ function AdminComplaints() {
                           idx % 2 === 1 ? "bg-gray-50/40" : "bg-white"
                         }`}
                       >
-                        <td className="px-5 py-4 font-medium text-gray-500">
+                        <td className="px-5 py-4 align-middle font-medium text-gray-500">
                           #{complaint.id}
                         </td>
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-1.5 font-medium text-gray-900">
-                            <User className="h-3.5 w-3.5 text-gray-400" />
-                            {complaint.citizen}
+                        <td className="px-5 py-4 align-middle">
+                          <div className="flex items-center gap-1.5 truncate font-medium text-gray-900">
+                            <User className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                            <span className="truncate">{complaint.citizen}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-gray-500">
-                          {complaint.email}
+                        <td className="px-5 py-4 align-middle text-gray-500">
+                          <span className="block truncate">{complaint.email}</span>
                         </td>
-                        <td className="px-5 py-4 font-medium text-gray-900">
-                          {complaint.title}
+                        <td className="px-5 py-4 align-middle font-medium text-gray-900">
+                          <span className="line-clamp-1" title={complaint.title}>
+                            {complaint.title}
+                          </span>
                         </td>
-                        <td className="px-5 py-4 capitalize text-gray-600">
-                          {complaint.category}
+                        <td className="px-5 py-4 align-middle capitalize text-gray-600">
+                          <span className="block truncate">{complaint.category}</span>
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 align-middle">
                           {priorityBadge(complaint.priority)}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 align-middle">
                           {departmentBadge(complaint.department)}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 align-middle">
                           {statusBadge(complaint.status)}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 align-middle">
                           <div className="flex items-center gap-1.5 text-gray-500">
-                            <MapPin className="h-3.5 w-3.5 text-gray-400" />
-                            {complaint.location}
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                            <span className="truncate">{complaint.location}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-4 whitespace-nowrap text-gray-500">
+                        <td className="px-5 py-4 align-middle whitespace-nowrap text-gray-500">
                           {new Date(complaint.created_at).toLocaleDateString(
                             undefined,
                             { year: "numeric", month: "short", day: "numeric" }
                           )}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 align-middle">
                           <div className="flex items-center gap-2">
                             <button
                               title="View"

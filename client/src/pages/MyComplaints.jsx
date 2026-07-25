@@ -60,51 +60,51 @@ function MyComplaints() {
   const statusMeta = {
     pending: {
       label: "Pending",
-      dot: "bg-amber-500",
-      pill: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200",
+      dot: "bg-yellow-400",
+      pill: "bg-yellow-500/15 text-yellow-300 ring-1 ring-inset ring-yellow-400/30",
     },
     "in progress": {
       label: "In Progress",
-      dot: "bg-blue-600",
-      pill: "bg-blue-50 text-blue-800 ring-1 ring-inset ring-blue-200",
+      dot: "bg-blue-400",
+      pill: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-400/30",
     },
     resolved: {
       label: "Resolved",
-      dot: "bg-emerald-600",
-      pill: "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200",
+      dot: "bg-green-400",
+      pill: "bg-green-500/15 text-green-300 ring-1 ring-inset ring-green-400/30",
     },
   };
 
   const priorityMeta = {
     high: {
       label: "High",
-      pill: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200",
-      tab: "bg-rose-500",
+      pill: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-400/30",
+      tab: "bg-red-500",
     },
     medium: {
       label: "Medium",
-      pill: "bg-orange-50 text-orange-700 ring-1 ring-inset ring-orange-200",
+      pill: "bg-orange-500/15 text-orange-300 ring-1 ring-inset ring-orange-400/30",
       tab: "bg-orange-400",
     },
     low: {
       label: "Low",
-      pill: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200",
-      tab: "bg-emerald-500",
+      pill: "bg-green-500/15 text-green-300 ring-1 ring-inset ring-green-400/30",
+      tab: "bg-green-500",
     },
   };
 
   const getStatusMeta = (status) =>
     statusMeta[normalize(status)] || {
       label: status || "Unknown",
-      dot: "bg-slate-400",
-      pill: "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200",
+      dot: "bg-slate-500",
+      pill: "bg-slate-500/15 text-slate-300 ring-1 ring-inset ring-slate-400/30",
     };
 
   const getPriorityMeta = (priority) =>
     priorityMeta[normalize(priority)] || {
       label: priority || "—",
-      pill: "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200",
-      tab: "bg-slate-300",
+      pill: "bg-slate-500/15 text-slate-300 ring-1 ring-inset ring-slate-400/30",
+      tab: "bg-slate-500",
     };
 
   const totalCount = complaints.length;
@@ -144,18 +144,18 @@ function MyComplaints() {
   // ---------- Loading skeleton ----------
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F3EE] px-4 py-10 sm:px-6 lg:px-10">
+      <div className="min-h-screen bg-slate-950 px-4 py-10 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10">
-            <div className="h-9 w-64 animate-pulse rounded-md bg-slate-200" />
-            <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded-md bg-slate-200" />
+            <div className="h-9 w-64 animate-pulse rounded-md bg-white/5" />
+            <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded-md bg-white/5" />
           </div>
 
           <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-24 animate-pulse rounded-xl border border-[#E4E1D8] bg-white"
+                className="h-24 animate-pulse rounded-xl border border-white/10 bg-white/[0.03]"
               />
             ))}
           </div>
@@ -164,7 +164,7 @@ function MyComplaints() {
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="h-80 animate-pulse rounded-2xl border border-[#E4E1D8] bg-white"
+                className="h-80 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
               />
             ))}
           </div>
@@ -174,74 +174,76 @@ function MyComplaints() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#F5F3EE]">
-      {/* Ambient background shapes */}
+    <div className="relative min-h-screen overflow-hidden bg-slate-950">
+      {/* Ambient background glows */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-300/20 blur-3xl" />
-        <div className="absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-amber-300/20 blur-3xl" />
-        <div className="absolute bottom-0 left-1/4 h-72 w-72 rounded-full bg-emerald-300/10 blur-3xl" />
+        <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-600/20 blur-[100px]" />
+        <div className="absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-cyan-500/10 blur-[120px]" />
+        <div className="absolute bottom-0 left-1/4 h-72 w-72 rounded-full bg-blue-500/10 blur-[100px]" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="mb-10 flex flex-col gap-1">
-          <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#16202E] sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             My Complaints
           </h1>
-          <p className="text-sm text-slate-500 sm:text-base">
+          <p className="text-sm text-slate-400 sm:text-base">
             Track the status of all your reported civic issues.
           </p>
         </div>
 
         {/* Error alert */}
         {error && (
-          <div className="mb-8 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-800">
+          <div className="mb-8 flex items-start gap-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-red-300">
             <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" />
             <div>
               <p className="font-medium">Something went wrong</p>
-              <p className="text-sm text-rose-700">{error}</p>
+              <p className="text-sm text-red-400/80">{error}</p>
             </div>
           </div>
         )}
 
-        {/* Stat ledger cards */}
+        {/* Stat cards */}
         <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StatTile
             icon={<ClipboardList className="h-4 w-4" />}
             label="Total Complaints"
             value={totalCount}
-            accent="text-[#16202E]"
+            accent="text-white"
           />
           <StatTile
             icon={<Clock3 className="h-4 w-4" />}
             label="Pending"
             value={pendingCount}
-            accent="text-amber-600"
+            accent="text-yellow-300"
           />
           <StatTile
             icon={<Hammer className="h-4 w-4" />}
             label="In Progress"
             value={inProgressCount}
-            accent="text-blue-700"
+            accent="text-blue-300"
           />
           <StatTile
             icon={<CheckCircle className="h-4 w-4" />}
             label="Resolved"
             value={resolvedCount}
-            accent="text-emerald-700"
+            accent="text-green-300"
           />
         </div>
 
         {/* Search + filters */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by title, category, or location"
-              className="w-full rounded-lg border border-[#E4E1D8] bg-white py-2.5 pl-10 pr-4 text-sm text-[#16202E] placeholder:text-slate-400 shadow-sm outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-10 pr-4 text-sm text-white
+                placeholder-slate-500 shadow-sm outline-none transition-all duration-200
+                focus:border-blue-400/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-blue-400/20"
             />
           </div>
 
@@ -250,10 +252,10 @@ function MyComplaints() {
               <button
                 key={f.key}
                 onClick={() => setStatusFilter(f.key)}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 ${
                   statusFilter === f.key
-                    ? "bg-[#16202E] text-white shadow-sm"
-                    : "bg-white text-slate-600 ring-1 ring-inset ring-[#E4E1D8] hover:bg-slate-50"
+                    ? "bg-blue-500 text-white shadow-sm shadow-blue-500/30"
+                    : "bg-white/[0.03] text-slate-400 ring-1 ring-inset ring-white/10 hover:bg-white/[0.06] hover:text-slate-200"
                 }`}
               >
                 {f.label}
@@ -264,31 +266,32 @@ function MyComplaints() {
 
         {/* Empty state */}
         {complaints.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8D4C8] bg-white/60 px-6 py-20 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
-              <ClipboardList className="h-8 w-8 text-slate-400" />
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-20 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/5">
+              <ClipboardList className="h-8 w-8 text-slate-500" />
             </div>
-            <h3 className="text-lg font-semibold text-[#16202E]">
+            <h3 className="text-lg font-semibold text-white">
               No complaints yet
             </h3>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">
+            <p className="mt-1 max-w-sm text-sm text-slate-400">
               Looks like you haven't submitted any complaints yet.
             </p>
             <button
-              onClick={() => navigate("/complaint/new")}
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:shadow-md hover:brightness-105"
+              onClick={() => navigate("/create-complaint")}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2.5
+                text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:shadow-blue-500/40"
             >
               <PlusCircle className="h-4 w-4" />
               Create Complaint
             </button>
           </div>
         ) : filteredComplaints.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8D4C8] bg-white/60 px-6 py-16 text-center">
-            <Search className="mb-3 h-8 w-8 text-slate-400" />
-            <h3 className="text-base font-semibold text-[#16202E]">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-16 text-center">
+            <Search className="mb-3 h-8 w-8 text-slate-500" />
+            <h3 className="text-base font-semibold text-white">
               No matching complaints
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-400">
               Try a different search term or filter.
             </p>
           </div>
@@ -301,7 +304,8 @@ function MyComplaints() {
               return (
                 <div
                   key={complaint.id}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E4E1D8] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]
+                    shadow-lg shadow-black/20 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/30"
                 >
                   {/* priority tab */}
                   <div className={`absolute left-0 top-0 h-full w-1 ${priority.tab}`} />
@@ -310,10 +314,10 @@ function MyComplaints() {
                     {/* Header */}
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="font-mono text-[11px] tracking-wide text-slate-400">
+                        <span className="font-mono text-[11px] tracking-wide text-slate-500">
                           {ticketId(complaint.id)}
                         </span>
-                        <h2 className="mt-0.5 line-clamp-2 text-base font-semibold leading-snug text-[#16202E]">
+                        <h2 className="mt-0.5 line-clamp-2 text-base font-semibold leading-snug text-white">
                           {complaint.title}
                         </h2>
                       </div>
@@ -329,7 +333,7 @@ function MyComplaints() {
 
                     {/* badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-300">
                         <Tag className="h-3 w-3" />
                         {complaint.category}
                       </span>
@@ -342,7 +346,7 @@ function MyComplaints() {
 
                     {/* Image */}
                     {complaint.image ? (
-                      <div className="aspect-video w-full overflow-hidden rounded-xl bg-slate-100">
+                      <div className="aspect-video w-full overflow-hidden rounded-xl bg-white/5">
                         <img
                           src={`http://localhost:5000/uploads/${complaint.image}`}
                           alt="Complaint"
@@ -350,13 +354,13 @@ function MyComplaints() {
                         />
                       </div>
                     ) : (
-                      <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-slate-300">
+                      <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] text-slate-600">
                         <ImageOff className="h-6 w-6" />
                       </div>
                     )}
 
                     {/* Body */}
-                    <div className="space-y-2 text-sm text-slate-600">
+                    <div className="space-y-2 text-sm text-slate-400">
                       <p className="line-clamp-3">{complaint.description}</p>
 
                       <div className="flex items-center gap-2 text-slate-500">
@@ -374,10 +378,12 @@ function MyComplaints() {
                   </div>
 
                   {/* Footer */}
-                  <div className="mt-auto border-t border-[#E4E1D8] p-4 pl-6">
+                  <div className="mt-auto border-t border-white/10 p-4 pl-6">
                     <button
                       onClick={() => navigate(`/complaint/${complaint.id}`)}
-                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:shadow-md hover:brightness-105"
+                      className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500
+                        py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all duration-200
+                        hover:shadow-blue-500/40"
                     >
                       <Eye className="h-4 w-4" />
                       View Details
@@ -396,14 +402,14 @@ function MyComplaints() {
 
 function StatTile({ icon, label, value, accent }) {
   return (
-    <div className="rounded-xl border border-[#E4E1D8] bg-white px-4 py-4 shadow-sm">
-      <div className="flex items-center gap-1.5 text-slate-400">
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-4 shadow-sm backdrop-blur-xl">
+      <div className="flex items-center gap-1.5 text-slate-500">
         {icon}
         <span className="text-[11px] font-medium uppercase tracking-wide">
           {label}
         </span>
       </div>
-      <p className={`mt-2 font-serif text-2xl font-semibold ${accent}`}>
+      <p className={`mt-2 text-2xl font-semibold tracking-tight ${accent}`}>
         {value}
       </p>
     </div>

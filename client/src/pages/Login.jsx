@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/api";
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -42,11 +43,13 @@ export default function Login() {
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
 
-     alert("Login Successful!");
+  toast.success("Login Successful!");
 
-navigate("/dashboard", {
-  replace: true,
-});
+setTimeout(() => {
+  navigate("/dashboard", {
+    replace: true,
+  });
+}, 1000);
     } catch (error) {
       if (error.response) {
         setError(error.response.data.message);

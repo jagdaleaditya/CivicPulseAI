@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link,useNavigate } from "react-router-dom";
 import api from "../api/api";
+import toast from "react-hot-toast";
 import {
   Eye,
   EyeOff,
@@ -53,8 +54,11 @@ export default function Register() {
       });
 
     
-      alert("Registration Successful please login");
-      navigate("/login");
+   toast.success("Account created successfully! Please log in.");
+
+setTimeout(() => {
+  navigate("/login");
+}, 1200);
     } catch (error) {
     if (error.response) {
         setError(error.response.data.message);

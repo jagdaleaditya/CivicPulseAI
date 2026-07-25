@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Users,
   Inbox,
+  TrendingUp,
 } from "lucide-react";
 
 function AdminDashboard() {
@@ -47,6 +48,13 @@ function AdminDashboard() {
     );
   };
 
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
@@ -54,17 +62,25 @@ function AdminDashboard() {
       <div className="flex-1">
         <AdminNavbar />
 
-        <div className="mx-auto max-w-7xl px-6 py-8 sm:px-8">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
-              Admin Dashboard
-            </h1>
-            <p className="mt-1.5 text-sm text-gray-500">
-              Welcome back! Here's an overview of your civic complaint system.
-            </p>
+        {/* Page toolbar — sits directly under the navbar, full width */}
+        <div className="border-b border-gray-200 bg-white">
+          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+                Admin Dashboard
+              </h1>
+              <p className="mt-1 text-sm text-gray-500">
+                Welcome back! Here's an overview of your civic complaint system.
+              </p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600">
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              {todayLabel}
+            </span>
           </div>
+        </div>
 
+        <div className="mx-auto max-w-7xl px-6 py-8 sm:px-8">
           {loading ? (
             <>
               {/* Loading skeleton — stat cards */}
@@ -82,7 +98,7 @@ function AdminDashboard() {
               </div>
 
               {/* Loading skeleton — table */}
-              <div className="mt-10 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+              <div className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                 <div className="border-b border-gray-200 px-6 py-4">
                   <div className="h-5 w-40 animate-pulse rounded bg-gray-200" />
                 </div>
@@ -100,6 +116,14 @@ function AdminDashboard() {
             </>
           ) : (
             <>
+              {/* Section label */}
+              <div className="mb-4 flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-gray-400" />
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Overview
+                </h2>
+              </div>
+
               {/* Stat cards */}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
@@ -128,12 +152,27 @@ function AdminDashboard() {
                 />
               </div>
 
+              {/* Section label */}
+              <div className="mb-4 mt-10 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Inbox className="h-4 w-4 text-gray-400" />
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Activity
+                  </h2>
+                </div>
+              </div>
+
               {/* Recent complaints */}
-              <div className="mt-10 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                <div className="border-b border-gray-200 px-6 py-4">
+              <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
                   <h2 className="text-base font-semibold text-gray-900">
                     Recent Complaints
                   </h2>
+                  {dashboard?.recentComplaints?.length > 0 && (
+                    <span className="text-xs font-medium text-gray-400">
+                      Showing {dashboard.recentComplaints.length} most recent
+                    </span>
+                  )}
                 </div>
 
                 {dashboard?.recentComplaints?.length > 0 ? (

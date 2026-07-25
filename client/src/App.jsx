@@ -16,6 +16,7 @@ import AdminLogin from "./admin/pages/AdminLogin";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminComplaints from "./admin/pages/AdminComplaints";
 import AdminProtectedRoute from "./admin/components/AdminProtectedRoute";
+import ComingSoon from "./admin/pages/ComingSoon";
 
 function App() {
   return (
@@ -38,6 +39,12 @@ function App() {
 
         {/* Public Admin Route */}
         <Route path="/admin/login" element={<AdminLogin />} />
+
+        <Route path="/admin/users" element={<ComingSoon />} />
+
+        <Route path="/admin/reports" element={<ComingSoon />} />
+
+        <Route path="/admin/settings" element={<ComingSoon />} />
 
         {/* Protected Admin Routes */}
         <Route element={<AdminProtectedRoute />}>
