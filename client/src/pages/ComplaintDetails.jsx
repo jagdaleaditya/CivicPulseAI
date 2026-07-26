@@ -207,7 +207,7 @@ function ComplaintDetails() {
                   className="group relative cursor-pointer overflow-hidden rounded-2xl border border-white/10 shadow-lg shadow-black/30"
                 >
                   <img
-                    src={`http://localhost:5000/uploads/${complaint.image}`}
+                    src={`${import.meta.env.VITE_API_URL}/uploads/${complaint.image}`}
                     alt="Complaint"
                     className="h-72 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />

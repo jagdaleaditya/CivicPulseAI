@@ -348,7 +348,7 @@ function MyComplaints() {
                     {complaint.image ? (
                       <div className="aspect-video w-full overflow-hidden rounded-xl bg-white/5">
                         <img
-                          src={`http://localhost:5000/uploads/${complaint.image}`}
+                          src={`${import.meta.env.VITE_API_URL}/uploads/${complaint.image}`}
                           alt="Complaint"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
