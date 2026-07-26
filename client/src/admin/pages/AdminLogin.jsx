@@ -22,7 +22,7 @@ function AdminLogin() {
     e.preventDefault();
 
     try {
-      const res = await adminApi.post("/login", formData);
+     const res = await adminApi.post("/admin/login", formData);
 
       localStorage.setItem("adminToken", res.data.token);
       localStorage.setItem("admin", JSON.stringify(res.data.admin));
