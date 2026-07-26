@@ -230,7 +230,7 @@ function ComplaintDetails() {
                       <X className="h-5 w-5" />
                     </button>
                     <img
-                      src={`http://localhost:5000/uploads/${complaint.image}`}
+                     src={`${import.meta.env.VITE_API_URL}/uploads/${complaint.image}`}
                       alt="Complaint enlarged"
                       className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl"
                     />
