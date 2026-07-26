@@ -25,6 +25,11 @@ const getAdminDashboard = async (req, res) => {
       "SELECT COUNT(*) AS total FROM complaints WHERE status='Resolved'"
     );
 
+    // Total users
+    const [users] = await db.query(
+      "SELECT COUNT(*) AS total FROM users"
+    );
+
     // Latest 10 complaints
     const [recent] = await db.query(`
       SELECT
@@ -44,12 +49,11 @@ const getAdminDashboard = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      stats: {
-        total: total[0].total,
-        pending: pending[0].total,
-        inProgress: progress[0].total,
-        resolved: resolved[0].total,
-      },
+      totalComplaints: total[0].total,
+      pendingComplaints: pending[0].total,
+      inProgressComplaints: progress[0].total,
+      resolvedComplaints: resolved[0].total,
+      totalUsers: users[0].total,
       recentComplaints: recent,
     });
 

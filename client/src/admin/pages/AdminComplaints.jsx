@@ -32,8 +32,7 @@ function AdminComplaints() {
 
   const fetchComplaints = async () => {
     try {
-      const res = await adminApi.get("/complaints");
-
+const res = await adminApi.get("/admin/complaints");
       setComplaints(res.data.complaints);
       setFilteredComplaints(res.data.complaints);
     } catch (error) {
@@ -64,9 +63,9 @@ function AdminComplaints() {
 
   const updateStatus = async (id, status) => {
     try {
-      await adminApi.put(`/complaints/${id}`, {
-        status,
-      });
+     await adminApi.put(`/admin/complaints/${id}`, {
+  status,
+});
 
       fetchComplaints();
     } catch (error) {
@@ -83,7 +82,7 @@ function AdminComplaints() {
     if (!confirmDelete) return;
 
     try {
-      await adminApi.delete(`/complaints/${id}`);
+      await adminApi.delete(`/admin/complaints/${id}`);
 
       fetchComplaints();
     } catch (error) {

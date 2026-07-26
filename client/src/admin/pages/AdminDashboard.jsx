@@ -21,8 +21,8 @@ function AdminDashboard() {
 
   const fetchDashboard = async () => {
     try {
-      const res = await adminApi.get("/dashboard");
-      setDashboard(res.data);
+      const res = await adminApi.get("/admin/dashboard");
+setDashboard(res.data);
     } catch (error) {
       console.error("Dashboard Error:", error);
     } finally {
