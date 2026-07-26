@@ -20,7 +20,7 @@
 [![Railway](https://img.shields.io/badge/DB-Railway_MySQL-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app)
 [![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
 [![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#-license)
+
 
 [**Live App**](https://civic-pulse-ai-three.vercel.app) · [**Admin Portal**](https://civic-pulse-ai-three.vercel.app/admin/login) · [**API**](https://civicpulseai-klc0.onrender.com) · [**Report a Bug**](https://github.com/jagdaleaditya/CivicPulseAI/issues)
 
@@ -322,12 +322,6 @@ Jaihind College of Engineering, Kuran — Pune, Maharashtra<br/><br/>
 If you find CivicPulse AI useful, consider giving the repo a ⭐ — it helps others discover the project.
 
 For issues or feature requests, please [open an issue](https://github.com/jagdaleaditya/CivicPulseAI/issues).
-
-<br/>
-
-## 📄 License
-
-Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
 
 <br/>
 
