@@ -1,7 +1,4 @@
 <div align="center">
-
-<img src="https://via.placeholder.com/140x140.png?text=CP" alt="CivicPulse AI logo" width="120" />
-
 # CivicPulse AI
 
 ### AI-Powered Smart Civic Complaint Management Platform
