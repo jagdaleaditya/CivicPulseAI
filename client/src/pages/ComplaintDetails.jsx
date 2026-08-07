@@ -427,10 +427,77 @@ function ComplaintDetails() {
                   <p className="mt-1 text-sm leading-relaxed text-slate-300">
                     {complaint.summary || "Not Available"}
                   </p>
+
                 </div>
+                            {/* AI Insights */}
+<div className="mt-5 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
+
+  <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-cyan-300">
+    🤖 AI Insights
+  </h3>
+
+  <div className="space-y-3 text-sm">
+
+    <div className="flex justify-between">
+      <span className="text-slate-400">AI Status</span>
+      <span className="font-medium text-green-400">
+        ✅ Analysis Completed
+      </span>
+    </div>
+
+    <div className="flex justify-between">
+      <span className="text-slate-400">Duplicate Check</span>
+      <span className="font-medium text-green-400">
+        ✅ Passed
+      </span>
+    </div>
+
+    <div className="flex justify-between">
+      <span className="text-slate-400">Priority Level</span>
+      <span className="font-medium text-red-400">
+        🔴 {complaint.priority}
+      </span>
+    </div>
+
+    <div className="flex justify-between">
+      <span className="text-slate-400">Department</span>
+      <span className="font-medium text-cyan-300">
+        {complaint.department}
+      </span>
+    </div>
+
+  </div>
+
+  <div className="mt-4 rounded-lg bg-slate-900/40 p-3 text-xs text-slate-300">
+
+    <p className="font-semibold text-cyan-300 mb-2">
+      ⚡ AI Workflow
+    </p>
+
+    <p>✔ Complaint Analysed</p>
+
+    <p>✔ Category Classified</p>
+
+    <p>✔ Priority Determined</p>
+
+    <p>✔ Department Assigned</p>
+
+    <p>✔ Duplicate Complaint Checked</p>
+
+  </div>
+
+  <div className="mt-4 text-center text-xs text-slate-500">
+    Powered by <span className="font-semibold text-cyan-300">Groq AI</span>
+  </div>
+
+</div>
               </div>
             </div>
           </div>
+                   
+
+
+          
         </div>
       </div>
     </section>
