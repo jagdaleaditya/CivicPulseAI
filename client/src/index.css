@@ -1,1 +1,207 @@
-@import "tailwindcss";
+@import "@fontsource-variable/dm-sans/index.css";
+@import "@fontsource-variable/manrope/index.css";
+:root {
+  --ink: #142f29;
+  --muted: #53635f;
+  --paper: #fdf9ee;
+  --orange: #e94e1b;
+  --rust: #bc4016;
+  --green: #145b46;
+  --line: #e1e4dc;
+  --head: "Manrope Variable", sans-serif;
+  font:
+    16px "DM Sans Variable",
+    sans-serif;
+  color: var(--ink);
+  background: #fafaf6;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+.brand {
+  font-family: var(--head);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  font-weight: 800;
+}
+p {
+  color: var(--muted);
+  line-height: 1.58;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button {
+  background: none;
+  padding: 0;
+  border: none;
+}
+svg {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+:focus-visible {
+  outline: 3px solid #26856e;
+  outline-offset: 4px;
+}
+:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.wrap {
+  width: min(87%, 1240px);
+  margin: auto;
+}
+.brand,
+.btn,
+.actions,
+.inline,
+.icon,
+.links,
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  white-space: nowrap;
+}
+.brand img {
+  margin-right: 8px;
+}
+.brand span {
+  margin-left: 5px;
+  color: var(--orange);
+}
+.btn,
+.icon {
+  justify-content: center;
+  gap: 11px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  min-height: 46px;
+  padding: 0 21px;
+  border-radius: 12px;
+  transition:
+    transform 0.18s,
+    background 0.18s,
+    color 0.18s;
+  white-space: nowrap;
+}
+.btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.icon {
+  padding: 7px;
+  min-height: 36px;
+}
+.icon:hover {
+  background: #142f290a;
+}
+.dark {
+  background: var(--ink);
+  color: white;
+}
+.dark:hover {
+  background: var(--green);
+}
+.orange {
+  background: var(--orange);
+  color: white;
+  box-shadow: 0 4px 9px #9a3c121f;
+}
+.orange:hover {
+  background: var(--rust);
+}
+.outline {
+  border: 1px solid #bbc2b9;
+  background: transparent;
+}
+.outline:hover {
+  background: #142f2909;
+}
+.actions {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.inline {
+  gap: 6px;
+  color: var(--green);
+  font-weight: 700;
+  font-size: 15px;
+}
+.inline:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.eyebrow {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1.7px;
+  font-weight: 800;
+  color: var(--rust);
+  gap: 10px;
+}
+@media (max-width: 720px) {
+  .brand {
+    font-size: 20px;
+  }
+  .brand img {
+    width: 30px;
+    height: 34px;
+    margin-right: 5px;
+  }
+  .wrap {
+    width: 90%;
+  }
+  .btn {
+    font-size: 14px;
+    padding: 0 16px;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

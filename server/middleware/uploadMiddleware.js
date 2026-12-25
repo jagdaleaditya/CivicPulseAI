@@ -1,46 +1,47 @@
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+const sharp = require("sharp");
+const { randomUUID } = require("node:crypto");
 
-const uploadDir = path.join(__dirname, "..", "uploads");
+const receive = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 8, fieldSize: 16384 },
+}).single("image");
 
-// Make sure the uploads folder exists
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// Where and how uploaded files are stored on disk
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    // e.g. 1721734512345-455292193.jpg — unique, keeps original extension
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    const ext = path.extname(file.originalname);
-    cb(null, `${uniqueSuffix}${ext}`);
-  },
-});
-
-// Only allow common image formats
-const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp/;
-  const isValidExt = allowedTypes.test(
-    path.extname(file.originalname).toLowerCase()
-  );
-  const isValidMime = allowedTypes.test(file.mimetype);
-
-  if (isValidExt && isValidMime) {
-    cb(null, true);
-  } else {
-    cb(new Error("Only .jpeg, .jpg, .png, and .webp image files are allowed."));
+// Decode, auto-rotate and strip metadata before saving a bounded image with the report.
+async function compress(req, res, next) {
+  if (!req.file) return next();
+  try {
+    const input = sharp(req.file.buffer, { limitInputPixels: 25000000 });
+    const { format } = await input.metadata();
+    if (!["jpeg", "webp", "png"].includes(format))
+      return res
+        .status(400)
+        .json({ message: "Choose a JPEG, WebP or PNG photo." });
+    let photo = await input
+      .rotate()
+      .resize({
+        width: 1280,
+        height: 1280,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 78 })
+      .toBuffer();
+    if (photo.length > 512 * 1024)
+      photo = await sharp(photo)
+        .resize({ width: 800, height: 800, fit: "inside" })
+        .webp({ quality: 65 })
+        .toBuffer();
+    if (photo.length > 512 * 1024)
+      return res
+        .status(400)
+        .json({ message: "Please choose a smaller photo." });
+    req.file = { filename: randomUUID() + ".webp", buffer: photo };
+    next();
+  } catch {
+    return res
+      .status(400)
+      .json({ message: "Choose a readable photo up to 25 megapixels." });
   }
-};
-
-const upload = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
-});
-
-module.exports = upload;
+}
+module.exports = [receive, compress];

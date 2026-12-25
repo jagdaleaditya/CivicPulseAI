@@ -1,11 +1,16 @@
+require("dotenv").config();
+if (process.env.CIVIC_LOCAL === "1" && process.env.NODE_ENV !== "production") {
+  process.env.JWT_SECRET ||= require("node:crypto")
+    .randomBytes(48)
+    .toString("hex");
+}
+if (!process.env.JWT_SECRET)
+  throw new Error("Set JWT_SECRET before starting CivicPulse.");
 const express = require("express");
 const cors = require("cors");
-const path = require("path");
+
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const adminRoutes = require("./routes/adminRoutes");
-require("dotenv").config();
-console.log("Gemini Key:", process.env.GEMINI_API_KEY);
-
 // Database Connection
 require("./config/db");
 
@@ -20,14 +25,19 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Serve uploaded images
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-
 // Root Route
 app.get("/", (req, res) => {
   res.send("🚀 CivicPulse AI Backend is Running...");
 });
 
+app.get("/api/health", async (req, res) => {
+  try {
+    await require("./config/check")();
+    res.json({ success: true, database: "ready" });
+  } catch {
+    res.status(503).json({ success: false, database: "unavailable" });
+  }
+});
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/complaints", complaintRoutes);
@@ -43,9 +53,22 @@ app.use((req, res) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
-
-
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const upload = err.name === "MulterError";
+  if (!upload) console.error("Request failed:", err.code || err.name);
+  res.status(upload ? 400 : err.status || 500).json({
+    message: upload
+      ? "Upload a JPEG, PNG or WebP up to 5 MB."
+      : "Request failed. Please try again.",
+  });
 });
+if (require.main === module) {
+  const port = process.env.PORT || 5000;
+  app.listen(
+    port,
+    process.env.CIVIC_LOCAL === "1" ? "127.0.0.1" : "0.0.0.0",
+    () => console.log("CivicPulse API running on port", port),
+  );
+}
+module.exports = app;

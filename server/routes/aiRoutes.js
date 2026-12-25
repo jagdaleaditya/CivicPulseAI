@@ -1,13 +1,5 @@
-const express = require("express");
-
-const router = express.Router();
-
-const {
-  testGroq,
-  categorizeComplaint,
-} = require("../controllers/aiController");
-
-router.get("/test", testGroq);
-router.post("/categorize", categorizeComplaint);
-
+const router = require("express").Router();
+const { protect } = require("../middleware/authMiddleware");
+const { categorizeComplaint } = require("../controllers/aiController");
+router.post("/categorize", protect, categorizeComplaint);
 module.exports = router;

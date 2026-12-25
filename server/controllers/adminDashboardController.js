@@ -1,181 +1,79 @@
 const db = require("../config/db");
 
-// ==========================================
-// Admin Dashboard
-// ==========================================
-const getAdminDashboard = async (req, res) => {
-  try {
-    // Total complaints
-    const [total] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints"
+async function getAdminDashboard(req, res) {
+  const {
+    rows: [counts],
+  } = await db.query(`
+    SELECT CAST(count(*) AS integer) AS "totalComplaints",
+     CAST(count(*) FILTER (WHERE status='Pending') AS integer) AS "pendingComplaints",
+     CAST(count(*) FILTER (WHERE status='In Progress') AS integer) AS "inProgressComplaints",
+     CAST(count(*) FILTER (WHERE status='Resolved') AS integer) AS "resolvedComplaints",
+     (SELECT CAST(count(*) AS integer) FROM civicpulse.users) AS "totalUsers"
+    FROM civicpulse.complaints`);
+  const { rows: recentComplaints } = await db.query(`
+    SELECT c.id,c.title,c.category,c.status,c.priority,c.created_at,u.name AS citizen
+    FROM civicpulse.complaints c JOIN civicpulse.users u ON c.user_id=u.id
+    ORDER BY c.id DESC LIMIT 10`);
+  res.json({ success: true, ...counts, recentComplaints });
+}
+
+async function getAllComplaints(req, res) {
+  const values = [];
+  const conditions = [];
+  if (req.query.search) {
+    values.push("%" + req.query.search + "%");
+    conditions.push(
+      "(lower(c.title) LIKE lower($1) OR lower(c.description) LIKE lower($1) OR lower(u.name) LIKE lower($1))",
     );
-
-    // Pending complaints
-    const [pending] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints WHERE status='Pending'"
-    );
-
-    // In Progress complaints
-    const [progress] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints WHERE status='In Progress'"
-    );
-
-    // Resolved complaints
-    const [resolved] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints WHERE status='Resolved'"
-    );
-
-    // Total users
-    const [users] = await db.query(
-      "SELECT COUNT(*) AS total FROM users"
-    );
-
-    // Latest 10 complaints
-    const [recent] = await db.query(`
-      SELECT
-        complaints.id,
-        complaints.title,
-        complaints.category,
-        complaints.status,
-        complaints.priority,
-        complaints.created_at,
-        users.name AS citizen
-      FROM complaints
-      JOIN users
-      ON complaints.user_id = users.id
-      ORDER BY complaints.created_at DESC
-      LIMIT 10
-    `);
-
-    res.status(200).json({
-      success: true,
-      totalComplaints: total[0].total,
-      pendingComplaints: pending[0].total,
-      inProgressComplaints: progress[0].total,
-      resolvedComplaints: resolved[0].total,
-      totalUsers: users[0].total,
-      recentComplaints: recent,
-    });
-
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
   }
-};
-
-// ==========================================
-// Get All Complaints
-// ==========================================
-const getAllComplaints = async (req, res) => {
-  try {
-    const {
-      search = "",
-      status = "",
-      category = "",
-      priority = "",
-      department = "",
-    } = req.query;
-
-    let query = `
-      SELECT
-        complaints.id,
-        complaints.title,
-        complaints.description,
-        complaints.category,
-        complaints.priority,
-        complaints.department,
-        complaints.summary,
-        complaints.location,
-        complaints.image,
-        complaints.status,
-        complaints.created_at,
-        users.name AS citizen,
-        users.email
-      FROM complaints
-      JOIN users
-      ON complaints.user_id = users.id
-      WHERE 1=1
-    `;
-
-    const values = [];
-
-    if (search) {
-      query += `
-        AND (
-          complaints.title LIKE ?
-          OR complaints.description LIKE ?
-          OR users.name LIKE ?
-        )
-      `;
-
-      values.push(
-        `%${search}%`,
-        `%${search}%`,
-        `%${search}%`
-      );
+  for (const field of ["status", "category", "priority", "department"]) {
+    if (req.query[field]) {
+      values.push(req.query[field]);
+      conditions.push(`c.${field}=$${values.length}`);
     }
-
-    if (status) {
-      query += " AND complaints.status = ?";
-      values.push(status);
-    }
-
-    if (category) {
-      query += " AND complaints.category = ?";
-      values.push(category);
-    }
-
-    if (priority) {
-      query += " AND complaints.priority = ?";
-      values.push(priority);
-    }
-
-    if (department) {
-      query += " AND complaints.department = ?";
-      values.push(department);
-    }
-
-    query += " ORDER BY complaints.created_at DESC";
-
-    const [complaints] = await db.query(query, values);
-
-    res.status(200).json({
-      success: true,
-      count: complaints.length,
-      complaints,
-    });
-
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
   }
-};
+  const { rows: complaints } = await db.query(
+    `
+    SELECT c.id,c.title,c.description,c.category,c.priority,c.department,c.summary,
+      c.location,c.image,c.status,c.created_at,u.name AS citizen,u.email
+    FROM civicpulse.complaints c JOIN civicpulse.users u ON c.user_id=u.id
+    ${conditions.length ? "WHERE " + conditions.join(" AND ") : ""}
+    ORDER BY c.id DESC`,
+    values,
+  );
+  res.json({ success: true, count: complaints.length, complaints });
+}
 const updateComplaintStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
-
-    if (!status) {
-      return res.status(400).json({
-        success: false,
-        message: "Status is required",
-      });
+    const { status, category, priority } = req.body;
+    const {
+      rules,
+      priorities,
+      departmentFor,
+    } = require("../services/aiAnalysisService");
+    if (
+      !["Pending", "In Progress", "Resolved"].includes(status) ||
+      (category !== undefined &&
+        (typeof category !== "string" || !Object.hasOwn(rules, category))) ||
+      (priority !== undefined && !priorities.includes(priority))
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Invalid report status, priority or category." });
     }
-
-    const [result] = await db.query(
-      "UPDATE complaints SET status = ? WHERE id = ?",
-      [status, id]
+    const result = await db.query(
+      "UPDATE civicpulse.complaints SET status=$1, category=COALESCE($2,category), department=COALESCE($3,department), priority=COALESCE($4,priority) WHERE id=$5",
+      [
+        status,
+        category ?? null,
+        category ? departmentFor(category) : null,
+        priority ?? null,
+        id,
+      ],
     );
 
-    if (result.affectedRows === 0) {
+    if (result.rowCount === 0) {
       return res.status(404).json({
         success: false,
         message: "Complaint not found",
@@ -186,9 +84,8 @@ const updateComplaintStatus = async (req, res) => {
       success: true,
       message: "Complaint status updated successfully",
     });
-
   } catch (error) {
-    console.error(error);
+    console.error(error.code || error.name);
 
     res.status(500).json({
       success: false,
@@ -200,25 +97,29 @@ const deleteComplaint = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const [result] = await db.query(
-      "DELETE FROM complaints WHERE id = ?",
-      [id]
+    const { rows } = await db.query(
+      "SELECT image FROM civicpulse.complaints WHERE id=$1",
+      [id],
+    );
+    const result = await db.query(
+      "DELETE FROM civicpulse.complaints WHERE id = $1",
+      [id],
     );
 
-    if (result.affectedRows === 0) {
+    if (result.rowCount === 0) {
       return res.status(404).json({
         success: false,
         message: "Complaint not found",
       });
     }
 
+    require("./complaintController").removePhoto(rows[0]?.image);
     res.status(200).json({
       success: true,
       message: "Complaint deleted successfully",
     });
-
   } catch (error) {
-    console.error(error);
+    console.error(error.code || error.name);
 
     res.status(500).json({
       success: false,

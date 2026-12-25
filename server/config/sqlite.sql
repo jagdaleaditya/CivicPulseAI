@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS civicpulse.users (
+ id INTEGER PRIMARY KEY,
+ name VARCHAR(120) NOT NULL, email VARCHAR(254) COLLATE NOCASE UNIQUE NOT NULL,
+ password VARCHAR(255) NOT NULL, role VARCHAR(30) NOT NULL DEFAULT 'citizen',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS civicpulse.admins (
+ id INTEGER PRIMARY KEY, name VARCHAR(120) NOT NULL,
+ email VARCHAR(254) COLLATE NOCASE UNIQUE NOT NULL, password VARCHAR(255) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS civicpulse.complaints (
+ id INTEGER PRIMARY KEY, user_id INT NOT NULL,
+ title VARCHAR(120) NOT NULL, description TEXT NOT NULL, location VARCHAR(250) NOT NULL,
+ category VARCHAR(64) NOT NULL, image VARCHAR(255), priority VARCHAR(16) NOT NULL,
+ summary TEXT, department VARCHAR(120), status VARCHAR(32) DEFAULT 'Pending',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (user_id) REFERENCES users(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS civicpulse.users_email_ci ON users (lower(email));
+CREATE UNIQUE INDEX IF NOT EXISTS civicpulse.admins_email_ci ON admins (lower(email));

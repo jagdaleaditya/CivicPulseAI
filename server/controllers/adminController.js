@@ -15,9 +15,9 @@ const adminLogin = async (req, res) => {
     }
 
     // Find admin by email
-    const [rows] = await db.query(
-      "SELECT * FROM admins WHERE email = ?",
-      [email]
+    const { rows } = await db.query(
+      "SELECT * FROM civicpulse.admins WHERE lower(email) = lower($1)",
+      [email],
     );
 
     if (rows.length === 0) {
@@ -43,10 +43,11 @@ const adminLogin = async (req, res) => {
     const token = jwt.sign(
       {
         id: admin.id,
+        scope: "admin",
         email: admin.email,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
 
     res.status(200).json({
@@ -59,9 +60,8 @@ const adminLogin = async (req, res) => {
         email: admin.email,
       },
     });
-
   } catch (error) {
-    console.error(error);
+    console.error(error.code || error.name);
 
     res.status(500).json({
       success: false,

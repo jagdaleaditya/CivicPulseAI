@@ -1,63 +1,82 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+} from "react-router-dom";
+import { useEffect } from "react";
 import LandingPage from "./pages/LandingPage";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Auth from "./pages/Auth";
+import Workspace from "./pages/Workspace";
 import Dashboard from "./pages/Dashboard";
-import CreateComplaint from "./pages/CreateComplaint";
-import MyComplaints from "./pages/MyComplaints";
 import ComplaintDetails from "./pages/ComplaintDetails";
-import EditComplaint from "./pages/EditComplaint";
-import NotFound from "./pages/NotFound";
+import ReportForm from "./pages/ReportForm";
+import "./portal.css";
 
-import ProtectedRoute from "./components/ProtectedRoute";
-
-import AdminLogin from "./admin/pages/AdminLogin";
-import AdminDashboard from "./admin/pages/AdminDashboard";
-import AdminComplaints from "./admin/pages/AdminComplaints";
-import AdminProtectedRoute from "./admin/components/AdminProtectedRoute";
-import ComingSoon from "./admin/pages/ComingSoon";
-
-function App() {
+function Scroll() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash)
+      document
+        .getElementById(hash.slice(1))
+        ?.scrollIntoView({ behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
+  return null;
+}
+export default function App() {
   return (
     <BrowserRouter>
+      <Scroll />
       <Routes>
-
-        {/* Public User Routes */}
         <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-
-        {/* Protected User Routes */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/create-complaint" element={<CreateComplaint />} />
-          <Route path="/my-complaints" element={<MyComplaints />} />
-          <Route path="/complaint/:id" element={<ComplaintDetails />} />
-          <Route path="/edit-complaint/:id" element={<EditComplaint />} />
-        </Route>
-
-        {/* Public Admin Route */}
-        <Route path="/admin/login" element={<AdminLogin />} />
-
-        <Route path="/admin/users" element={<ComingSoon />} />
-
-        <Route path="/admin/reports" element={<ComingSoon />} />
-
-        <Route path="/admin/settings" element={<ComingSoon />} />
-
-        {/* Protected Admin Routes */}
-        <Route element={<AdminProtectedRoute />}>
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/complaints" element={<AdminComplaints />} />
-        </Route>
-
-        {/* 404 */}
-        <Route path="*" element={<NotFound />} />
-
+        <Route path="/login" element={<Auth key="login" />} />
+        <Route path="/register" element={<Auth key="register" register />} />
+        <Route path="/admin/login" element={<Auth key="admin" admin />} />
+        {[false, true].flatMap((demo) =>
+          [false, true].map((admin) => {
+            const path = (demo ? "/demo" : "") + (admin ? "/admin" : "");
+            return (
+              <Route
+                key={path}
+                path={path || "/"}
+                element={<Workspace key={path} admin={admin} demo={demo} />}
+              >
+                <Route
+                  path="dashboard"
+                  element={<Dashboard key="overview" />}
+                />
+                <Route
+                  path={admin ? "complaints" : "my-complaints"}
+                  element={<Dashboard key="list" list />}
+                />
+                <Route path="complaint/:id" element={<ComplaintDetails />} />
+                {!admin && (
+                  <>
+                    <Route path="create-complaint" element={<ReportForm />} />
+                    <Route
+                      path="edit-complaint/:id"
+                      element={<ReportForm edit />}
+                    />
+                  </>
+                )}
+              </Route>
+            );
+          }),
+        )}
+        <Route
+          path="*"
+          element={
+            <div className="empty">
+              <h1>Page not found</h1>
+              <Link className="inline" to="/">
+                Return home
+              </Link>
+            </div>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );
 }
-
-export default App;

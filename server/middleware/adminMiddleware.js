@@ -15,6 +15,8 @@ const adminProtect = (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    if (decoded.scope !== "admin")
+      return res.status(403).json({ message: "Admin sign-in required." });
     req.admin = decoded;
 
     next();

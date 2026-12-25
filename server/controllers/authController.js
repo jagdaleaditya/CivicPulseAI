@@ -17,7 +17,7 @@ const isValidEmail = (email) => {
  */
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     // 1. Basic presence validation
     if (!name || !email || !password) {
@@ -44,9 +44,9 @@ const registerUser = async (req, res) => {
     }
 
     // 4. Duplicate email check
-    const [existingUsers] = await db.query(
-      "SELECT id FROM users WHERE email = ?",
-      [email]
+    const { rows: existingUsers } = await db.query(
+      "SELECT id FROM civicpulse.users WHERE lower(email) = lower($1)",
+      [email],
     );
 
     if (existingUsers.length > 0) {
@@ -60,15 +60,14 @@ const registerUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
     // 6. Insert the new user
-    // Falls back to "citizen" if no role is provided — adjust default as needed
-    const userRole = role || "citizen";
+    const userRole = "citizen";
 
-    const [result] = await db.query(
-      "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
-      [name, email, hashedPassword, userRole]
+    const result = await db.query(
+      "INSERT INTO civicpulse.users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id",
+      [name, email, hashedPassword, userRole],
     );
 
-    const newUserId = result.insertId;
+    const newUserId = result.rows[0].id;
 
     // 7. Generate token so the user is logged in immediately after registering
     const token = generateToken(newUserId, userRole);
@@ -85,7 +84,15 @@ const registerUser = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Register Error:", error.message);
+    if (error.code === "23505" || error.errcode === 2067) {
+      return res
+        .status(409)
+        .json({
+          success: false,
+          message: "An account with this email already exists.",
+        });
+    }
+    console.error("Register Error:", error.code || error.name);
     return res.status(500).json({
       success: false,
       message: "Server error during registration.",
@@ -111,9 +118,9 @@ const loginUser = async (req, res) => {
     }
 
     // 2. Find user by email
-    const [users] = await db.query(
-      "SELECT * FROM users WHERE email = ?",
-      [email]
+    const { rows: users } = await db.query(
+      "SELECT * FROM civicpulse.users WHERE lower(email) = lower($1)",
+      [email],
     );
 
     if (users.length === 0) {
@@ -137,7 +144,7 @@ const loginUser = async (req, res) => {
     }
 
     // 4. Generate token
-    const token = generateToken(user.id, user.role);
+    const token = generateToken(user.id, "citizen");
 
     // 5. Send response (never send back the password hash)
     return res.status(200).json({
@@ -168,9 +175,9 @@ const loginUser = async (req, res) => {
 const getCurrentUser = async (req, res) => {
   try {
     // req.user is attached by authMiddleware after verifying the token
-    const [users] = await db.query(
-      "SELECT id, name, email, role, created_at FROM users WHERE id = ?",
-      [req.user.id]
+    const { rows: users } = await db.query(
+      "SELECT id, name, email, role, created_at FROM civicpulse.users WHERE id = $1",
+      [req.user.id],
     );
 
     if (users.length === 0) {
