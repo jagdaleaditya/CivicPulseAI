@@ -6,16 +6,16 @@ process.env.NODE_ENV = "test";
 process.env.CIVIC_LOCAL = "1";
 process.env.GROQ_API_KEY = "";
 process.env.JWT_SECRET = randomUUID();
-// Opt in only for an isolated test database provisioned with schema.sql.
-if (process.env.CIVIC_TEST_SOCKET) {
-  Object.assign(process.env, {
-    CIVIC_LOCAL: "0",
-    DB_SOCKET: process.env.CIVIC_TEST_SOCKET,
-    DB_USER: "root",
-    DB_NAME: "civic_test",
-    DATABASE_URL: "",
-    DB_PASSWORD: "",
-  });
+// Never run write tests against a configured Supabase project.
+if (process.env.CIVIC_TEST_DATABASE_URL) {
+  const uri = new URL(process.env.CIVIC_TEST_DATABASE_URL);
+  assert.ok(
+    ["localhost", "127.0.0.1", "[::1]"].includes(uri.hostname) &&
+      uri.pathname === "/civic_test" &&
+      !uri.search,
+  );
+  process.env.CIVIC_LOCAL = "0";
+  process.env.DATABASE_URL = uri.href;
 }
 const app = require("../server");
 const db = require("../config/db");
@@ -83,7 +83,9 @@ test("Citizen review, duplicate handling, isolation and admin resolution", async
   };
   const account = await call("/auth/register", "POST", user, null, 201);
   assert.equal(account.user.role, "citizen");
-  const { token } = await call("/auth/login", "POST", user);
+  const upper = { ...user, email: user.email.toUpperCase() };
+  await call("/auth/register", "POST", upper, null, 409);
+  const { token } = await call("/auth/login", "POST", upper);
   await call("/admin/dashboard", "GET", null, token, 403);
   await call("/ai/categorize", "POST", draft, null, 401);
   const review = await call("/ai/categorize", "POST", draft, token);
@@ -113,6 +115,16 @@ test("Citizen review, duplicate handling, isolation and admin resolution", async
   );
   const saved = await call("/complaints", "POST", form, token, 201);
   const path = "/complaints/" + saved.complaintId;
+  const dashboard = await call("/dashboard", "GET", null, token);
+  assert.deepEqual(dashboard.stats, {
+    total: 1,
+    pending: 1,
+    inProgress: 0,
+    resolved: 0,
+  });
+  assert.equal(dashboard.recentComplaints[0].id, saved.complaintId);
+  const mine = await call("/complaints/my", "GET", null, token);
+  assert.equal(mine.count, 1);
   assert.deepEqual(saved.aiAnalysis, review.data);
   assert.ok((await call(path, "GET", null, token)).complaint.image);
   const image = await fetch(
@@ -152,14 +164,22 @@ test("Citizen review, duplicate handling, isolation and admin resolution", async
     email: randomUUID() + "@example.org",
     password: randomUUID(),
   };
-  await db.query("INSERT INTO admins (name,email,password) VALUES (?,?,?)", [
-    "Admin",
-    admin.email,
-    await bcrypt.hash(admin.password, 5),
-  ]);
+  await db.query(
+    "INSERT INTO civicpulse.admins (name,email,password) VALUES ($1,$2,$3)",
+    ["Admin", admin.email, await bcrypt.hash(admin.password, 5)],
+  );
   const auth = await call("/admin/login", "POST", admin);
   await call("/dashboard", "GET", null, auth.token, 403);
-  await call("/admin/dashboard", "GET", null, auth.token);
+  const overview = await call("/admin/dashboard", "GET", null, auth.token);
+  assert.equal(typeof overview.totalUsers, "number");
+  assert.ok(overview.pendingComplaints >= 1);
+  const filtered = await call(
+    "/admin/complaints?search=UPDATED&category=road_damage&priority=High&status=Pending",
+    "GET",
+    null,
+    auth.token,
+  );
+  assert.ok(filtered.complaints.some((c) => c.id === saved.complaintId));
   await call("/admin/complaints", "GET", null, auth.token);
   await call(
     "/admin" + path,

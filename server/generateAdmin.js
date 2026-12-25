@@ -26,24 +26,24 @@ async function createOrUpdateAdmin() {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Check if admin already exists
-    const [rows] = await db.query(
-      "SELECT * FROM admins WHERE email = ?",
-      [email]
+    const { rows } = await db.query(
+      "SELECT * FROM civicpulse.admins WHERE lower(email) = lower($1)",
+      [email],
     );
 
     if (rows.length > 0) {
       // Update existing admin
       await db.query(
-        "UPDATE admins SET name = ?, password = ? WHERE email = ?",
-        [name, hashedPassword, email]
+        "UPDATE civicpulse.admins SET name = $1, password = $2 WHERE lower(email) = lower($3)",
+        [name, hashedPassword, email],
       );
 
       console.log("\n✅ Existing admin updated successfully!");
     } else {
       // Create new admin
       await db.query(
-        "INSERT INTO admins (name, email, password) VALUES (?, ?, ?)",
-        [name, email, hashedPassword]
+        "INSERT INTO civicpulse.admins (name, email, password) VALUES ($1, $2, $3)",
+        [name, email, hashedPassword],
       );
 
       console.log("\n✅ New admin created successfully!");
@@ -55,7 +55,6 @@ async function createOrUpdateAdmin() {
     console.log("Name     :", name);
     console.log("Email    :", email);
     console.log("------------------------------\n");
-
   } catch (error) {
     console.error("\n❌ Error:", error.message);
   } finally {

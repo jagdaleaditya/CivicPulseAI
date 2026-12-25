@@ -4,7 +4,7 @@ async function check() {
   a.id,a.name,a.email,a.password,
   c.id,c.user_id,c.title,c.description,c.location,c.category,c.priority,c.department,
   c.summary,c.image,c.status,c.created_at
-  FROM users u, admins a, complaints c LIMIT 0`);
+  FROM civicpulse.users u, civicpulse.admins a, civicpulse.complaints c LIMIT 0`);
 }
 
 if (require.main === module) {

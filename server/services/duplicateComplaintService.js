@@ -14,9 +14,9 @@ async function checkDuplicateComplaint(
   category,
   excludeId = 0,
 ) {
-  const [rows] = await db.query(
-    `SELECT description FROM complaints
-   WHERE category=? AND LOWER(location)=LOWER(?) AND id<>? AND status IN ('Pending','In Progress')
+  const { rows } = await db.query(
+    `SELECT description FROM civicpulse.complaints
+   WHERE category=$1 AND LOWER(location)=LOWER($2) AND id<>$3 AND status IN ('Pending','In Progress')
    ORDER BY id DESC LIMIT 50`,
     [category, location, excludeId],
   );
