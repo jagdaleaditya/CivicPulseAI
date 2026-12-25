@@ -9,7 +9,9 @@ export default function Analysis({ data, review = false }) {
         {review
           ? data.source === "groq"
             ? "AI analysis"
-            : "Rule-based review"
+            : data.source === "local"
+              ? "Local AI review"
+              : "Rule-based review"
           : "Routing summary"}
       </h3>
       <p>{data.summary || data.description}</p>

@@ -3,7 +3,7 @@ async function check() {
   await db.query(`SELECT u.id,u.name,u.email,u.password,u.role,u.created_at,
   a.id,a.name,a.email,a.password,
   c.id,c.user_id,c.title,c.description,c.location,c.category,c.priority,c.department,
-  c.summary,c.image,c.status,c.created_at
+  c.summary,c.image,c.image_bytes,c.status,c.created_at
   FROM civicpulse.users u, civicpulse.admins a, civicpulse.complaints c LIMIT 0`);
 }
 

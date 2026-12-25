@@ -1,5 +1,5 @@
 -- Run once in Supabase SQL Editor as the database owner. Safe to reapply.
--- The backend connects as the owner. No browser or Data API access is needed.
+-- See api-role.sql for the runtime role. No browser or Data API access is needed.
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS civicpulse;
 REVOKE ALL ON SCHEMA civicpulse FROM PUBLIC;
@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS civicpulse.complaints (
  status varchar(32) NOT NULL DEFAULT 'Pending',
  created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE civicpulse.complaints ADD COLUMN IF NOT EXISTS image_bytes bytea CHECK (octet_length(image_bytes) <= 524288);
 CREATE INDEX IF NOT EXISTS complaints_owner_idx ON civicpulse.complaints (user_id, id DESC);
 CREATE INDEX IF NOT EXISTS complaints_open_idx ON civicpulse.complaints (category, lower(location), id DESC)
  WHERE status IN ('Pending', 'In Progress');

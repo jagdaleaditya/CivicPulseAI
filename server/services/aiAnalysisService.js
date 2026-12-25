@@ -1,3 +1,4 @@
+const classify = require("./classifier");
 const { askGroq } = require("./groqService");
 const jwt = require("jsonwebtoken");
 const { createHash } = require("node:crypto");
@@ -48,7 +49,20 @@ Use exactly High, Medium or Low. Summarize the issue in up to 20 words, without 
 
 async function analyzeComplaint(report, ask = askGroq) {
   const { title, description } = report;
-  if (!process.env.GROQ_API_KEY && ask === askGroq) return fallback(report);
+  if (
+    ask === askGroq &&
+    (process.env.ENABLE_GROQ !== "1" || !process.env.GROQ_API_KEY)
+  ) {
+    const category = classify(report);
+    const result = fallback(report);
+    if (!category) return result;
+    return {
+      ...result,
+      category,
+      department: departmentFor(category),
+      source: "local",
+    };
+  }
   try {
     const { category, priority, summary } = await ask(instructions, {
       title,

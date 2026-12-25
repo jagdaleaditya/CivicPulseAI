@@ -43,7 +43,7 @@ const faqs = [
   ],
   [
     "How does AI process my report?",
-    "Groq analyzes your title and description to suggest a summary, category and priority. CivicPulse maps the category to a department and checks for similar open reports at the same location. If AI is unavailable, you’ll see a labeled rule-based suggestion. Admins make the final decision.",
+    "A built-in text classifier suggests a category from your title and description. Safety keywords help set priority, and a short excerpt summarizes the issue. CivicPulse maps the category to a department and checks for similar open reports at the same location. If the match is unclear, you’ll see a labeled rule-based suggestion. Admins make the final decision.",
   ],
   [
     "Does my report go directly to the city?",

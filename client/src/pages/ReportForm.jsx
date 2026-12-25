@@ -271,7 +271,7 @@ function Draft({ old }) {
             <p>
               {demo
                 ? "Try describing a pothole, a leaking pipe or a broken streetlight. This demo uses local rules."
-                : "Groq reads the title and description to suggest a category, summary and priority. Keep personal details out of the report."}
+                : "CivicPulse uses the title and description to suggest a category, summary and priority. Keep personal details out of the report."}
             </p>
             <p>
               <ClipboardCheck /> Review the suggested department before you
@@ -321,7 +321,7 @@ function Draft({ old }) {
                   {demo
                     ? "Demo only. Your report stays in this browser tab."
                     : review.data.source === "rules"
-                      ? "AI was unavailable. The admin team can review these rule-based suggestions."
+                      ? "There wasn’t a clear match. An admin can review these rule-based suggestions."
                       : "Your report will enter the CivicPulse admin queue."}
                 </p>
                 {error && <p role="alert">{error}</p>}

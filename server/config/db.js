@@ -12,6 +12,14 @@ function localDatabase() {
   db.prepare("ATTACH DATABASE ? AS civicpulse").run(file);
   db.exec(fs.readFileSync(path.join(__dirname, "sqlite.sql"), "utf8"));
 
+  if (
+    !db
+      .prepare("PRAGMA civicpulse.table_info(complaints)")
+      .all()
+      .some((c) => c.name === "image_bytes")
+  ) {
+    db.exec("ALTER TABLE civicpulse.complaints ADD COLUMN image_bytes BLOB");
+  }
   // Bind the same numbered parameters used by node-postgres.
   return {
     async query(sql, values = []) {

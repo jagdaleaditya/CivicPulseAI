@@ -17,7 +17,8 @@ export async function api(path, method = "get", data, admin = false) {
       url: base + "/api" + path,
       method,
       data,
-      timeout: 35000,
+      // Free web services can take a minute to wake up.
+      timeout: 90000,
       headers: token ? { Authorization: "Bearer " + token } : {},
     });
     if (!response.data?.success)

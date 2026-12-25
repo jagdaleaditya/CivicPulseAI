@@ -105,7 +105,7 @@ test("Citizen review, duplicate handling, isolation and admin resolution", async
     new Blob(
       [
         Buffer.from(
-          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+          "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFElEQVQImWP4v5Th/1IGEP6/lAEAMfoGke+6TYoAAAAASUVORK5CYII=",
           "base64",
         ),
       ],
@@ -132,7 +132,12 @@ test("Citizen review, duplicate handling, isolation and admin resolution", async
     { headers: { Authorization: "Bearer " + token } },
   );
   assert.equal(image.status, 200);
-  assert.equal(image.headers.get("content-type"), "image/png");
+  assert.equal(image.headers.get("content-type"), "image/webp");
+  assert.equal(
+    Buffer.from(await image.arrayBuffer()).toString("ascii", 8, 12),
+    "WEBP",
+  );
+  assert.equal("image_bytes" in mine.complaints[0], false);
   await call("/complaints", "POST", draft, token, 409);
   assert.equal(
     (
@@ -192,4 +197,31 @@ test("Citizen review, duplicate handling, isolation and admin resolution", async
   assert.equal(updated.department, "Traffic Department");
   await call(path, "PUT", draft, token, 409);
   await call(path, "DELETE", null, token);
+});
+
+test("built-in classifier routes service issues without a provider and abstains on unknown text", async () => {
+  for (const [title, category] of [
+    ["Asphalt needs resurfacing", "road_damage"],
+    ["Stagnant water breeding mosquitoes", "sanitation"],
+    ["Power outage after transformer sparks", "electricity"],
+    ["Traffic light stuck red", "traffic"],
+    ["Missed collection of plastic waste", "garbage"],
+    ["Sewage flooding the street", "drainage"],
+  ]) {
+    const data = await analyzeComplaint({
+      title,
+      description: "Please inspect this area.",
+    });
+    assert.equal(data.source, "local", title);
+    assert.equal(data.category, category, title);
+  }
+  assert.equal(
+    (
+      await analyzeComplaint({
+        title: "Uncertain",
+        description: "Please inspect this area.",
+      })
+    ).source,
+    "rules",
+  );
 });

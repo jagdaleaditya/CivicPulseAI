@@ -8,8 +8,8 @@ This version uses Supabase for the database. Express still handles user registra
 
 1. In the [Supabase dashboard](https://supabase.com/dashboard), create or select a dedicated project and store its database password in a password manager.
 2. Choose **Connect → Session pooler**. Copy the PostgreSQL URI for port 5432. Keep the supplied username (typically `postgres.PROJECT_REF`) and host. Replace the password placeholder with the URL-encoded database password. [Connection options](https://supabase.com/docs/guides/database/connecting-to-postgres) explain the session pooler and IPv4 support.
-3. Save the URI privately as `DATABASE_URL` in your backend host's environment. For setup from your machine, copy [server/.env.example](../server/.env.example) to `server/.env` and set the same value. Never put the URI in a Vite variable or commit it. Use a fresh, long random `JWT_SECRET` so old sessions cannot access new records with reused IDs. Configure `GROQ_API_KEY` for AI suggestions.
-4. In Supabase SQL Editor, run [schema.sql](../server/config/schema.sql) as the database owner. Alternatively, run the commands below from the repository root. Use the same database owner for setup and the API. The database tables use row-level security and a private schema, with access mediated by Express. Leave the schema out of the exposed Data API schemas.
+3. Save the URI privately as `DATABASE_URL` in your backend host's environment. For setup from your machine, copy [server/.env.example](../server/.env.example) to `server/.env` and set the same value. Never put the URI in a Vite variable or commit it. Use a fresh, long random `JWT_SECRET` so old sessions cannot access new records with reused IDs. Keep `ENABLE_GROQ=0` for local classification. Only enabling Groq and providing a key sends the title and description to an external provider. Check billing and update the privacy notice before enabling it.
+4. In Supabase SQL Editor, run [schema.sql](../server/config/schema.sql) as the database owner. Alternatively, run the commands below from the repository root. Use owner credentials for setup, import and admin management only. The database tables use row-level security and a private schema, with access mediated by Express. Leave the schema out of the exposed Data API schemas.
 
 ```sh
 npm ci --prefix server
@@ -18,6 +18,8 @@ npm run db:check --prefix server
 ```
 
 Setup creates the missing schema, tables and indexes. It preserves existing records. The check reads column metadata without returning user data. If the host needs a custom trust chain, use the Supabase project CA certificate as `PG_CA_CERT`. Keep TLS verification enabled.
+
+After setup, run [api-role.sql](../server/config/api-role.sql) once as owner. Set a strong random password using the private psql command `\password civicpulse_api` as a role administrator. For Render, use the same session pooler host with username `civicpulse_api.PROJECT_REF` and this dedicated password. This role can read accounts, register citizens and manage reports. It cannot create admins. Keep the owner URI off Render.
 
 ## 2. Restore old records if available
 
@@ -50,6 +52,6 @@ The importer refuses nonempty tables and restores the next ID for each table. It
 ## 3. Deploy and verify
 
 - In `server/`, run `node generateAdmin.js` in a private terminal if you need an admin. Supplying an existing admin email updates that account.
-- Deploy the updated `server/` to Render with `npm ci`, `npm start`, `NODE_ENV=production`, the new `DATABASE_URL`, `JWT_SECRET` and optional Groq settings. Remove old database variables from this service and leave `CIVIC_LOCAL` unset. This build ignores the old DB host settings. Store images on a persistent volume via `UPLOAD_DIR`. Ephemeral server disks lose files during redeploys.
+- Deploy the updated `server/` to Render with `npm ci`, `npm start`, `NODE_ENV=production`, the new `DATABASE_URL`, `JWT_SECRET` and optional Groq settings. Remove old database variables from this service and leave `CIVIC_LOCAL` unset. This build ignores the old DB host settings. New photos are decoded and stored with each report as WebP up to 512 KiB. The API refuses new photos above 350 MiB database usage to reserve space for text. This check is a buffer, not a hard quota. Only imported legacy files require `UPLOAD_DIR`.
 - Visit `/api/health` on the API origin. Confirm HTTP 200 and `"database":"ready"`. A 503 indicates a connectivity or schema issue. The root endpoint only checks whether Express is running.
 - Deploy the matching `client/` build to Vercel with `VITE_API_URL` set to the API origin, without `/api`. Test a real citizen registration, a report with a photo, an admin update and a citizen refresh. **Try demo** runs independently and cannot confirm database health.

@@ -55,16 +55,13 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
-  const upload =
-    err.name === "MulterError" || err.message.startsWith("Only .jpeg");
+  const upload = err.name === "MulterError";
   if (!upload) console.error("Request failed:", err.code || err.name);
-  res
-    .status(upload ? 400 : err.status || 500)
-    .json({
-      message: upload
-        ? "Upload a JPEG, PNG or WebP up to 5 MB."
-        : "Request failed. Please try again.",
-    });
+  res.status(upload ? 400 : err.status || 500).json({
+    message: upload
+      ? "Upload a JPEG, PNG or WebP up to 5 MB."
+      : "Request failed. Please try again.",
+  });
 });
 if (require.main === module) {
   const port = process.env.PORT || 5000;

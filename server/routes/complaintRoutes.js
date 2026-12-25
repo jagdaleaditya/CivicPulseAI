@@ -13,10 +13,10 @@ const { protect } = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
 
 // All complaint routes require a logged-in user
-router.post("/", protect, upload.single("image"), createComplaint);
+router.post("/", protect, upload, createComplaint);
 router.get("/my", protect, getMyComplaints);
 router.get("/:id", protect, getComplaintById);
-router.put("/:id", protect, upload.single("image"), updateComplaint);
+router.put("/:id", protect, upload, updateComplaint);
 router.delete("/:id", protect, deleteComplaint);
 
 router.get(
