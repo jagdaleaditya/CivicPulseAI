@@ -2,7 +2,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-const uploadDir = path.join(__dirname, "..", "uploads");
+const uploadDir = require("../config/uploads");
 
 // Make sure the uploads folder exists
 if (!fs.existsSync(uploadDir)) {
@@ -24,9 +24,9 @@ const storage = multer.diskStorage({
 
 // Only allow common image formats
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp/;
+  const allowedTypes = /^(?:image\/|\.)(?:jpe?g|png|webp)$/;
   const isValidExt = allowedTypes.test(
-    path.extname(file.originalname).toLowerCase()
+    path.extname(file.originalname).toLowerCase(),
   );
   const isValidMime = allowedTypes.test(file.mimetype);
 

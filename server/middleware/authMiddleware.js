@@ -21,6 +21,8 @@ const protect = (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     // Attach decoded user info to the request for later handlers to use
+    if (decoded.role !== "citizen" || decoded.scope)
+      return res.status(403).json({ message: "Citizen sign-in required." });
     req.user = decoded; // { id, role, iat, exp }
 
     next();
@@ -48,5 +50,5 @@ const authorizeRoles = (...allowedRoles) => {
     next();
   };
 };
-  
+
 module.exports = { protect, authorizeRoles };

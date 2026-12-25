@@ -19,4 +19,9 @@ router.get("/:id", protect, getComplaintById);
 router.put("/:id", protect, upload.single("image"), updateComplaint);
 router.delete("/:id", protect, deleteComplaint);
 
+router.get(
+  "/:id/image",
+  protect,
+  require("../controllers/complaintController").getImage,
+);
 module.exports = router;

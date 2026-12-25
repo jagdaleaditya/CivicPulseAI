@@ -17,7 +17,7 @@ const isValidEmail = (email) => {
  */
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     // 1. Basic presence validation
     if (!name || !email || !password) {
@@ -60,8 +60,7 @@ const registerUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
     // 6. Insert the new user
-    // Falls back to "citizen" if no role is provided — adjust default as needed
-    const userRole = role || "citizen";
+    const userRole = "citizen";
 
     const [result] = await db.query(
       "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
@@ -137,7 +136,7 @@ const loginUser = async (req, res) => {
     }
 
     // 4. Generate token
-    const token = generateToken(user.id, user.role);
+    const token = generateToken(user.id, "citizen");
 
     // 5. Send response (never send back the password hash)
     return res.status(200).json({

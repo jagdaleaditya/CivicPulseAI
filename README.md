@@ -1,329 +1,66 @@
-<div align="center">
 # CivicPulse AI
 
-### AI-Powered Smart Civic Complaint Management Platform
+Report a broken streetlight, review a proposed fix request and follow it through the city team's queue. CivicPulse is an independent civic reporting project by [Aditya Jagdale](https://github.com/jagdaleaditya) in Pune, India. It does not dispatch municipal crews or emergency services.
 
-<a href="https://civic-pulse-ai-three.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1000&color=2563EB&center=true&vCenter=true&width=560&lines=Report+civic+issues+in+seconds.;AI+reads%2C+summarizes+%26+routes+complaints.;Built+for+citizens.+Built+for+cities." alt="Typing SVG" />
-</a>
+[Project website](https://civic-pulse-ai-three.vercel.app/#home) · [Issues](https://github.com/jagdaleaditya/CivicPulseAI/issues) · [LinkedIn](https://www.linkedin.com/in/jagdaleaditya)
 
-<br/>
+![CivicPulse homepage featuring Pune’s Shaniwar Wada](docs/home.webp)
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Groq](https://img.shields.io/badge/AI-Groq-F55036?style=for-the-badge&logo=lightning&logoColor=white)](https://groq.com)
-[![JWT](https://img.shields.io/badge/Auth-JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io)
-[![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Railway](https://img.shields.io/badge/DB-Railway_MySQL-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app)
-[![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
-[![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com)
+## Try both sides in a minute
 
+Choose **Try demo** on the homepage. Open the water leak, switch to **Admin**, update the priority and status, and switch back to **Citizen** to see the change. Or create your own report, add a photo, then review and submit it. Sample reports stay in the current browser tab. Reset them with the circular arrow in the demo bar. Routing in this mode uses local rules.
 
-[**Live App**](https://civic-pulse-ai-three.vercel.app) · [**Admin Portal**](https://civic-pulse-ai-three.vercel.app/admin/login) · [**API**](https://civicpulseai-klc0.onrender.com) · [**Report a Bug**](https://github.com/jagdaleaditya/CivicPulseAI/issues)
+| Module | What you can do |
+| --- | --- |
+| Citizen | Register, sign in, describe an issue, attach a photo, type a location or drop a pin, review routing, edit a pending report, filter reports and track progress. |
+| Admin | Review the queue, search by title, location, citizen or ID, filter by department, category, priority or status, correct routing and update progress. |
 
-</div>
+![Citizen dashboard with sample data](docs/overview.webp)
 
-<br/>
+## How a report moves through the system
 
-## 📖 Table of Contents
+1. The React client sends a signed-in citizen’s draft to Express. The title and description go to Groq. The separate photo and location fields stay out of the model input.
+2. The server validates the model’s category, priority and summary. A fixed category table selects the department. Missing credentials, invalid output and provider errors trigger a labeled rule-based review.
+3. The server checks up to 50 open reports in the same category at the same case-insensitive location. It flags descriptions with a word-set Jaccard similarity of at least 0.65. This heuristic can miss differently written addresses or paraphrases.
+4. The citizen can edit the draft or confirm the review. The API binds the result to that user and text for 30 minutes, rechecks duplicates on save, and records the report in MySQL. Editing a pending report runs a new review.
+5. Admins can correct the category and priority, then move the report from Pending to In Progress or Resolved. The citizen view refreshes on navigation, window focus or manual refresh.
 
-<details>
-<summary>Click to expand</summary>
+## Run locally
 
-- [Why CivicPulse AI](#-why-civicpulse-ai)
-- [Features](#-features)
-- [AI Workflow](#-ai-workflow)
-- [System Architecture](#-system-architecture)
-- [Tech Stack](#-tech-stack)
-- [Folder Structure](#-folder-structure)
-- [Installation](#-installation)
-- [Environment Variables](#-environment-variables)
-- [API Overview](#-api-overview)
-- [Deployment](#-deployment)
-- [Current Status](#-current-status)
-- [Future Scope](#-future-scope)
-- [Developer](#-developer)
-- [Support](#-support)
-- [License](#-license)
+Use Node.js 24 and npm. Install both sets of dependencies from the repository root.
 
-</details>
-
-<br/>
-
-## 💡 Why CivicPulse AI
-
-Municipal complaint systems today are stuck in the past — paper registers, phone calls, and inboxes nobody reads fast enough. The result:
-
-| Problem | Impact |
-|---|---|
-| 📝 Manual complaint processing | Slow triage, human error |
-| 🐌 Slow response times | Citizens lose trust |
-| 🕳️ Lack of transparency | No visibility into status |
-| 📞 Poor communication | Complaints get lost between departments |
-| 🗂️ Difficult categorization | Wrong department, wasted time |
-
-**CivicPulse AI** closes this gap. Citizens report an issue with a photo, a description, and a pin on the map. On the backend, **Groq**-powered AI reads the complaint, writes a clean summary, and recommends the right municipal department — so admins spend their time solving problems, not reading paragraphs.
-
-<br/>
-
-## ✨ Features
-
-<table>
-<tr>
-<td width="33%" valign="top">
-
-### 🧑‍💼 Citizen Portal
-- Registration & Login
-- JWT-secured sessions
-- Create complaint
-- Upload complaint image
-- Interactive map location picker
-- Edit complaint
-- View complaint details
-- "My Complaints" view
-- Personal dashboard
-- Complaint status tracking
-- Fully responsive UI
-
-</td>
-<td width="33%" valign="top">
-
-### 🛠️ Admin Portal
-- Secure admin login
-- Admin dashboard
-- View all complaints
-- Update complaint status
-- End-to-end complaint management
-
-</td>
-<td width="33%" valign="top">
-
-### 🤖 AI Engine (Groq)
-- Complaint analysis
-- Auto-summarization
-- Department recommendation
-- Complaint classification
-
-</td>
-</tr>
-</table>
-
-<br/>
-
-## 🧠 AI Workflow
-
-```
-   Citizen writes a complaint
-              │
-              ▼
-      ┌───────────────┐
-      │    Backend     │
-      │  (Node/Express)│
-      └───────┬───────┘
-              │
-              ▼
-      ┌───────────────┐
-      │    Groq AI     │
-      └───────┬───────┘
-              │
-   ┌──────────┼──────────┐
-   ▼          ▼          ▼
-Summary   Category   Department
-   │          │          │
-   └──────────┼──────────┘
-              ▼
-     Stored in Database
-              │
-              ▼
-      Admin Dashboard
+```sh
+npm ci --prefix server
+npm ci --prefix client
+npm run dev:local --prefix client
 ```
 
-<br/>
+Open the URL printed by Vite. This one-command development mode runs Express with local SQLite storage at `server/local.sqlite`. No hosted credentials are required. Local accounts persist across restarts. Sessions expire on restart unless you set a persistent JWT secret. Use the demo for admin access or run `CIVIC_LOCAL=1 node generateAdmin.js` from `server/` in a private terminal to create a local admin. Use test data only.
 
-## 🏗️ System Architecture
+## Connect MySQL and Groq
 
-```
-┌─────────────┐      HTTPS       ┌──────────────┐      SQL       ┌────────────────┐
-│   React     │ ───────────────▶ │   Express     │ ─────────────▶ │  Railway MySQL  │
-│  (Vercel)   │ ◀─────────────── │   (Render)    │ ◀───────────── │                │
-└─────────────┘                  └───────┬──────┘                └────────────────┘
-                                          │
-                                          ▼
-                                   ┌─────────────┐
-                                   │   Groq API   │
-                                   │  (AI Layer)  │
-                                   └─────────────┘
-```
+MySQL Workbench is a desktop client. The API needs a running MySQL server and network access to it, even when Workbench is closed.
 
-<br/>
+1. Copy [server/.env.example](server/.env.example) to `server/.env`. Set a random `JWT_SECRET` and either `DATABASE_URL` or the five `DB_*` fields. Keep secrets in the server environment. Set `GROQ_API_KEY` to enable model-backed analysis. The optional `GROQ_MODEL` defaults to `llama-3.1-8b-instant`.
+2. For a **new database**, select the empty schema in Workbench and run [schema.sql](server/config/schema.sql). For an **existing database**, start with `npm run db:check --prefix server`. This read-only check verifies required tables and columns. Compare existing types and constraints with the schema before making changes. The script does not migrate existing tables.
+3. In `server/`, run `node generateAdmin.js` only if you need to create or update a staff account. Run `npm start` for the API.
+4. In `client/`, run `npm run dev`. The normal development server proxies requests to port 5000. Leave `CIVIC_LOCAL` unset for MySQL. Use [client/.env.example](client/.env.example) when the API runs on another origin.
 
-## 🧰 Tech Stack
+## Verify and deploy
 
-<table>
-<tr><th>Layer</th><th>Technology</th></tr>
-<tr><td><b>Frontend</b></td><td>React, Vite, Tailwind CSS, React Router, Axios, React Hot Toast, React Leaflet, Lucide React</td></tr>
-<tr><td><b>Backend</b></td><td>Node.js, Express.js, JWT, bcrypt, Multer</td></tr>
-<tr><td><b>Database</b></td><td>Railway MySQL</td></tr>
-<tr><td><b>AI</b></td><td>Groq API</td></tr>
-<tr><td><b>Deployment</b></td><td>Vercel (Frontend) · Render (Backend) · Railway (Database)</td></tr>
-</table>
-
-### 🔐 Authentication
-- JWT-based authentication
-- Protected citizen routes
-- Protected admin routes
-- Role-based authorization
-- Password hashing with bcrypt
-
-<br/>
-
-## 📂 Folder Structure
-
-```
-CivicPulseAI/
-├── client/          # React + Vite frontend
-├── server/          # Node.js + Express backend
-└── README.md
+```sh
+npm test --prefix server
+npm run lint --prefix client
+npm run build --prefix client
 ```
 
-<br/>
+The Node tests use an in-memory database, synthetic accounts and simulated model responses. They cover review validation, uploads, ownership, deduplication, editing and admin resolution. For MySQL integration tests on Unix, use a disposable, socket-only instance with the schema loaded in `civic_test`. Set `CIVIC_TEST_SOCKET` to its socket path for the test command. This mode assumes local root access with an empty password and writes test records. Never point it at a shared database.
 
-## ⚙️ Installation
+- **Render** — Set the root to `server`, install with `npm ci`, start with `npm start` and configure the server variables. Set `NODE_ENV=production`. Attach a persistent disk and set `UPLOAD_DIR` to its mount path. Without persistent storage, photos can disappear on redeploy. Migrate existing uploads if changing paths.
+- **Health check** — Use `GET /api/health` for database readiness. A 200 response means the schema check passed. A 503 indicates a connection or schema problem. The root URL only verifies that Express is running.
+- **Vercel** — Set the root to `client`, build with `npm run build` and serve `dist`. Set `VITE_API_URL` to the deployed API origin without `/api`. The legacy variable `VITE_API_BASE_URL` is also accepted.
+- **Release** — Deploy the API and client together. Existing admins must log in again to obtain an admin-scoped session. Check registration, report review, photo loading and admin updates on staging before moving the production domain.
 
-<details>
-<summary><b>Click to expand setup instructions</b></summary>
+## Implementation
 
-```bash
-# Clone the repository
-git clone https://github.com/jagdaleaditya/CivicPulseAI.git
-cd CivicPulseAI
-
-# Install backend dependencies
-cd server
-npm install
-
-# Install frontend dependencies
-cd ../client
-npm install
-```
-
-**Run the backend**
-```bash
-cd server
-npm run dev
-```
-
-**Run the frontend**
-```bash
-cd client
-npm run dev
-```
-
-</details>
-
-<br/>
-
-## 🔑 Environment Variables
-
-<details>
-<summary><b>Backend (server/.env)</b></summary>
-
-```env
-PORT=5000
-DATABASE_URL=your_railway_mysql_url
-JWT_SECRET=your_jwt_secret
-GROQ_API_KEY=your_groq_api_key
-```
-
-</details>
-
-<details>
-<summary><b>Frontend (client/.env)</b></summary>
-
-```env
-VITE_API_BASE_URL=https://civicpulseai-klc0.onrender.com
-```
-
-</details>
-
-<br/>
-
-## 🔌 API Overview
-
-<table>
-<tr><th>Category</th><th>Description</th></tr>
-<tr><td><b>Authentication</b></td><td>Register, login, JWT issuance for citizens and admins</td></tr>
-<tr><td><b>Complaint</b></td><td>Create, edit, view, and track complaints with image + location</td></tr>
-<tr><td><b>Dashboard</b></td><td>Citizen dashboard with complaint stats and recent activity</td></tr>
-<tr><td><b>Admin</b></td><td>View all complaints, update status, manage records</td></tr>
-<tr><td><b>AI</b></td><td>Analyze, summarize, classify, and recommend department for a complaint</td></tr>
-</table>
-
-<br/>
-
-## 🚀 Deployment
-
-| Component | Platform |
-|---|---|
-| Frontend | [Vercel](https://vercel.com) |
-| Backend | [Render](https://render.com) |
-| Database | [Railway](https://railway.app) |
-
-<br/>
-
-## 📊 Current Status
-
-| Module | Status |
-|---|---|
-| Citizen Portal | 🟩🟩🟩🟩🟩 Complete |
-| Admin Portal | 🟩🟩🟩🟩🟩 Complete |
-| AI Integration (Groq) | 🟩🟩🟩🟩🟩 Complete |
-| Deployment | 🟩🟩🟩🟩🟩 Live |
-
-<br/>
-
-## 🔭 Future Scope
-
-- 🔁 Duplicate complaint detection
-- ⚡ Priority prediction
-- ☁️ Cloud storage integration
-- 📧 Email notifications
-- 🔔 Push notifications
-- 📱 Mobile app
-- 📈 Advanced analytics
-
-<br/>
-
-## 👨‍💻 Developer
-
-<div align="center">
-
-<table>
-<tr>
-<td align="center">
-<b>Aditya Jagdale</b><br/>
-Computer Engineering Student<br/>
-Jaihind College of Engineering, Kuran — Pune, Maharashtra<br/><br/>
-<a href="https://github.com/jagdaleaditya"><img src="https://img.shields.io/badge/GitHub-jagdaleaditya-181717?style=for-the-badge&logo=github"/></a>
-<a href="https://www.linkedin.com/in/jagdaleaditya"><img src="https://img.shields.io/badge/LinkedIn-jagdaleaditya-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"/></a>
-</td>
-</tr>
-</table>
-
-</div>
-
-<br/>
-
-## 💬 Support
-
-If you find CivicPulse AI useful, consider giving the repo a ⭐ — it helps others discover the project.
-
-For issues or feature requests, please [open an issue](https://github.com/jagdaleaditya/CivicPulseAI/issues).
-
-<br/>
-
-<div align="center">
-
-Made with ❤️ and ⚡ by **Aditya Jagdale**
-
-</div>
+React 19, Vite, React Router, Leaflet, Lucide, Express 5, MySQL 8, JWT, bcrypt, Multer and the Groq SDK. The interface uses locally hosted DM Sans and Manrope fonts, OpenStreetMap tiles and an original AI-generated Pune illustration.

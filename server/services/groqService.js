@@ -1,29 +1,21 @@
 const Groq = require("groq-sdk");
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
-
-const askGroq = async (prompt) => {
-  try {
-    const chatCompletion = await groq.chat.completions.create({
-      messages: [
-        {
-          role: "user",
-          content: prompt,
-        },
-      ],
-      model: "llama-3.1-8b-instant",
-      temperature: 0.2,
-    });
-
-    return chatCompletion.choices[0].message.content;
-  } catch (error) {
-    console.error("Groq Error:", error);
-    throw error;
-  }
-};
-
-module.exports = {
-  askGroq,
-};
+async function askGroq(instructions, report) {
+  const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY,
+    timeout: 8500,
+    maxRetries: 0,
+  });
+  const completion = await groq.chat.completions.create({
+    model: process.env.GROQ_MODEL || "llama-3.1-8b-instant",
+    messages: [
+      { role: "system", content: instructions },
+      { role: "user", content: JSON.stringify(report) },
+    ],
+    response_format: { type: "json_object" },
+    max_tokens: 220,
+    temperature: 0,
+  });
+  return JSON.parse(completion.choices[0].message.content);
+}
+module.exports = { askGroq };

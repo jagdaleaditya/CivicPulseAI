@@ -6,29 +6,25 @@ const db = require("../config/db");
 const getAdminDashboard = async (req, res) => {
   try {
     // Total complaints
-    const [total] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints"
-    );
+    const [total] = await db.query("SELECT COUNT(*) AS total FROM complaints");
 
     // Pending complaints
     const [pending] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints WHERE status='Pending'"
+      "SELECT COUNT(*) AS total FROM complaints WHERE status='Pending'",
     );
 
     // In Progress complaints
     const [progress] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints WHERE status='In Progress'"
+      "SELECT COUNT(*) AS total FROM complaints WHERE status='In Progress'",
     );
 
     // Resolved complaints
     const [resolved] = await db.query(
-      "SELECT COUNT(*) AS total FROM complaints WHERE status='Resolved'"
+      "SELECT COUNT(*) AS total FROM complaints WHERE status='Resolved'",
     );
 
     // Total users
-    const [users] = await db.query(
-      "SELECT COUNT(*) AS total FROM users"
-    );
+    const [users] = await db.query("SELECT COUNT(*) AS total FROM users");
 
     // Latest 10 complaints
     const [recent] = await db.query(`
@@ -43,7 +39,7 @@ const getAdminDashboard = async (req, res) => {
       FROM complaints
       JOIN users
       ON complaints.user_id = users.id
-      ORDER BY complaints.created_at DESC
+      ORDER BY complaints.id DESC
       LIMIT 10
     `);
 
@@ -56,7 +52,6 @@ const getAdminDashboard = async (req, res) => {
       totalUsers: users[0].total,
       recentComplaints: recent,
     });
-
   } catch (error) {
     console.error(error);
 
@@ -112,11 +107,7 @@ const getAllComplaints = async (req, res) => {
         )
       `;
 
-      values.push(
-        `%${search}%`,
-        `%${search}%`,
-        `%${search}%`
-      );
+      values.push(`%${search}%`, `%${search}%`, `%${search}%`);
     }
 
     if (status) {
@@ -139,7 +130,7 @@ const getAllComplaints = async (req, res) => {
       values.push(department);
     }
 
-    query += " ORDER BY complaints.created_at DESC";
+    query += " ORDER BY complaints.id DESC";
 
     const [complaints] = await db.query(query, values);
 
@@ -148,7 +139,6 @@ const getAllComplaints = async (req, res) => {
       count: complaints.length,
       complaints,
     });
-
   } catch (error) {
     console.error(error);
 
@@ -161,18 +151,31 @@ const getAllComplaints = async (req, res) => {
 const updateComplaintStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
-
-    if (!status) {
-      return res.status(400).json({
-        success: false,
-        message: "Status is required",
-      });
+    const { status, category, priority } = req.body;
+    const {
+      rules,
+      priorities,
+      departmentFor,
+    } = require("../services/aiAnalysisService");
+    if (
+      !["Pending", "In Progress", "Resolved"].includes(status) ||
+      (category !== undefined &&
+        (typeof category !== "string" || !Object.hasOwn(rules, category))) ||
+      (priority !== undefined && !priorities.includes(priority))
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Invalid report status, priority or category." });
     }
-
     const [result] = await db.query(
-      "UPDATE complaints SET status = ? WHERE id = ?",
-      [status, id]
+      "UPDATE complaints SET status=?, category=COALESCE(?,category), department=COALESCE(?,department), priority=COALESCE(?,priority) WHERE id=?",
+      [
+        status,
+        category ?? null,
+        category ? departmentFor(category) : null,
+        priority ?? null,
+        id,
+      ],
     );
 
     if (result.affectedRows === 0) {
@@ -186,7 +189,6 @@ const updateComplaintStatus = async (req, res) => {
       success: true,
       message: "Complaint status updated successfully",
     });
-
   } catch (error) {
     console.error(error);
 
@@ -200,10 +202,12 @@ const deleteComplaint = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const [result] = await db.query(
-      "DELETE FROM complaints WHERE id = ?",
-      [id]
-    );
+    const [rows] = await db.query("SELECT image FROM complaints WHERE id=?", [
+      id,
+    ]);
+    const [result] = await db.query("DELETE FROM complaints WHERE id = ?", [
+      id,
+    ]);
 
     if (result.affectedRows === 0) {
       return res.status(404).json({
@@ -212,11 +216,11 @@ const deleteComplaint = async (req, res) => {
       });
     }
 
+    require("./complaintController").removePhoto(rows[0]?.image);
     res.status(200).json({
       success: true,
       message: "Complaint deleted successfully",
     });
-
   } catch (error) {
     console.error(error);
 

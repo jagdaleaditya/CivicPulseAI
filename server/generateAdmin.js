@@ -1,16 +1,3 @@
-// const bcrypt = require("bcrypt");
-
-// async function generateHash() {
-//   const password = "new123";
-
-//   const hash = await bcrypt.hash(password, 10);
-
-//   console.log("Password Hash:");
-//   console.log(hash);
-// }
-
-// generateHash();
-
 const bcrypt = require("bcrypt");
 const readline = require("readline");
 const db = require("./config/db");
@@ -67,7 +54,6 @@ async function createOrUpdateAdmin() {
     console.log("------------------------------");
     console.log("Name     :", name);
     console.log("Email    :", email);
-    console.log("Password :", password);
     console.log("------------------------------\n");
 
   } catch (error) {

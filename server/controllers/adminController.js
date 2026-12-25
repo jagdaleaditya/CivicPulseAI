@@ -42,7 +42,7 @@ const adminLogin = async (req, res) => {
     // Generate JWT
     const token = jwt.sign(
       {
-        id: admin.id,
+        id: admin.id, scope: "admin",
         email: admin.email,
       },
       process.env.JWT_SECRET,
